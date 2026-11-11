@@ -1,85 +1,89 @@
-# Tính chi phí tồn kho, mô phỏng hàng dư/thiếu và tìm lượng đặt tối ưu bằng Grid Search.
-# src/inventory.py
-# Nhiệm vụ: quyết định lượng hàng cần đặt.
+import numpy as np
 
-def optimize_order(current_inventory, predicted_demand, costs):
-    # 1. Tạo danh sách các lượng đặt hàng Q.
-    # 2. Tính chi phí của từng Q.
-    # 3. Chọn Q có chi phí thấp nhất.
-    # 4. Trả về Q tối ưu và chi phí dự kiến.
-    pass
+def calculate_cost(initial_inventory, order_quantity, demand, h=1.0, p=5.0):
+    """
+    Tính chi phí cho 1 ngày.
+    - h: Holding cost (chi phí tồn kho)
+    - p: Stockout cost (chi phí thiếu hàng)
+    """
+    # Hàng dư cuối kỳ
+    E_t = max(initial_inventory + order_quantity - demand, 0)
+    # Nhu cầu không được đáp ứng
+    U_t = max(demand - initial_inventory - order_quantity, 0)
+    
+    holding_cost = h * E_t
+    stockout_cost = p * U_t
+    total_cost = holding_cost + stockout_cost
+    
+    return total_cost, holding_cost, stockout_cost, E_t, U_t
 
+def optimize_order_quantity(initial_inventory, demand_scenarios, h, p, max_order=150):
+    """
+    Grid search lượng đặt hàng Q tối ưu dựa trên nhiều kịch bản nhu cầu.
+    - demand_scenarios: list/array các giá trị nhu cầu khả thi cho ngày hôm đó.
+    """
+    best_q = 0
+    best_expected_cost = float('inf')
+    
+    # Duyệt Q từ 0 đến max_order
+    for q in range(max_order + 1):
+        total_cost = 0
+        for demand in demand_scenarios:
+            cost, _, _, _, _ = calculate_cost(initial_inventory, q, demand, h, p)
+            total_cost += cost
+        
+        expected_cost = total_cost / len(demand_scenarios)
+        
+        if expected_cost < best_expected_cost:
+            best_expected_cost = expected_cost
+            best_q = q
+            
+    return best_q, best_expected_cost
 
-
-
-
-
-
-
-
-
-
-def calculate_inventory_cost(
-    current_inventory,
-    order_quantity,
-    predicted_demand,
-    holding_cost,
-    stockout_cost
-):
-    # Tổng hàng sẵn có trong kỳ.
-    available = current_inventory + order_quantity
-
-    # Hàng còn dư sau khi đáp ứng nhu cầu.
-    ending_inventory = max(available - predicted_demand, 0)
-
-    # Nhu cầu không được đáp ứng.
-    unmet_demand = max(predicted_demand - available, 0)
-
-    # Tổng chi phí của phương án đặt hàng.
-    total_cost = (
-        holding_cost * ending_inventory
-        + stockout_cost * unmet_demand
-    )
-
-    return total_cost
-
-
-def grid_search_order(
-    current_inventory,
-    predicted_demand,
-    holding_cost,
-    stockout_cost,
-    max_order_quantity=100
-):
-    best_order = None
-    best_cost = float("inf")
-
-    # Thử lần lượt các lượng đặt hàng từ 0 đến giới hạn.
-    for order_quantity in range(max_order_quantity + 1):
-        cost = calculate_inventory_cost(
-            current_inventory=current_inventory,
-            order_quantity=order_quantity,
-            predicted_demand=predicted_demand,
-            holding_cost=holding_cost,
-            stockout_cost=stockout_cost
-        )
-
-        # Ghi nhận phương án có chi phí thấp nhất.
-        if cost < best_cost:
-            best_cost = cost
-            best_order = order_quantity
-
-    return best_order, best_cost
-
-
-# Ví dụ sử dụng
-order, cost = grid_search_order(
-    current_inventory=20,
-    predicted_demand=35,
-    holding_cost=2,
-    stockout_cost=10,
-    max_order_quantity=100
-)
-
-print("Recommended order:", order)
-print("Estimated cost:", cost)
+def simulate_inventory_management(initial_inventory, actual_demands, forecasts, residuals, h, p, max_order=150, K=50):
+    """
+    Mô phỏng quản lý tồn kho qua nhiều ngày.
+    - residuals: mảng sai số dự báo từ tập Validation để tạo kịch bản.
+    - K: số kịch bản nhu cầu cho mỗi ngày.
+    """
+    inventory = initial_inventory
+    total_cost = 0
+    total_holding = 0
+    total_stockout = 0
+    total_ordered = 0
+    stockout_days = 0
+    
+    n_days = len(actual_demands)
+    
+    for t in range(n_days):
+        # 1. Tạo các kịch bản nhu cầu từ dự báo + sai số ngẫu nhiên
+        forecast = forecasts[t]
+        # Lấy ngẫu nhiên K sai số từ tập validation
+        sampled_residuals = np.random.choice(residuals, size=K, replace=True)
+        demand_scenarios = np.maximum(0, forecast + sampled_residuals) # Nhu cầu không âm
+        
+        # 2. Tối ưu lượng đặt hàng
+        q_opt, _ = optimize_order_quantity(inventory, demand_scenarios, h, p, max_order)
+        
+        # 3. Tính chi phí thực tế (dùng nhu cầu thực tế)
+        actual_demand = actual_demands[t]
+        cost, hold_cost, stock_cost, E_t, U_t = calculate_cost(inventory, q_opt, actual_demand, h, p)
+        
+        # 4. Cập nhật tồn kho
+        inventory = E_t # Hàng dư cuối kỳ chuyển thành tồn kho đầu kỳ sau
+        if U_t > 0:
+            stockout_days += 1
+            
+        total_cost += cost
+        total_holding += hold_cost
+        total_stockout += stock_cost
+        total_ordered += q_opt
+        
+    metrics = {
+        'total_cost': total_cost,
+        'avg_holding_cost': total_holding / n_days,
+        'avg_stockout_cost': total_stockout / n_days,
+        'avg_order': total_ordered / n_days,
+        'stockout_rate': stockout_days / n_days
+    }
+    return metrics

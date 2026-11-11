@@ -1,91 +1,107 @@
-# Tải model đã huấn luyện, tạo dự báo trên dữ liệu đầu vào và lưu kết quả dự báo.
 # src/forecast.py
 # Nhiệm vụ: tạo dự báo từ model đã huấn luyện.
+#
+# Thiết kế:
+# - predict() chỉ làm 1 việc: model đã train → dự báo Sales (đơn vị gốc).
+# - Hàm tự scale X nếu cần (nếu truyền scaler_X).
+# - Hàm tự inverse_transform y nếu cần (nếu truyền scaler_y).
+# - Có thêm predict_all() để dự báo nhiều tập cùng lúc.
 
-def predict(model, X):
-    # 1. Chuyển model sang chế độ evaluation.
-    # 2. Tắt tính gradient khi dự báo.
-    # 3. Tạo prediction.
-    # 4. Chuyển kết quả về đơn vị doanh số gốc
-    #    nếu trước đó đã chuẩn hóa target.
-    pass
-
-
-
-
-
-
-
+import numpy as np
 import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader, TensorDataset
 
 
-# 1. Xây dựng mô hình LSTM
-class LSTMForecaster(nn.Module):
-    def __init__(self, n_features, hidden_size=64):
-        super().__init__()
+# ============================================================
+# HÀM CHÍNH
+# ============================================================
+def predict(model, X, scaler_X=None, scaler_y=None, device="cpu"):
+    """
+    Tạo dự báo từ model LSTM đã huấn luyện.
 
-        # Đọc chuỗi dữ liệu gồm 30 bước thời gian.
-        # Mỗi bước có n_features đặc trưng.
-        self.lstm = nn.LSTM(
-            input_size=n_features,
-            hidden_size=hidden_size,
-            batch_first=True
-        )
+    Tham số
+    -------
+    model : torch.nn.Module
+        Model LSTM đã train (đã có trọng số tốt).
+    X : torch.Tensor hoặc np.ndarray
+        Dữ liệu đầu vào, shape (N, lookback, n_features).
+        Có thể là dữ liệu CHƯA scale hoặc ĐÃ scale — tùy việc có
+        truyền `scaler_X` hay không.
+    scaler_X : sklearn scaler | None
+        - Nếu truyền: X sẽ được transform bằng scaler_X trước khi dự báo.
+          → Dùng khi X của bạn còn là giá trị gốc (chưa scale).
+        - Nếu None: X được coi là đã scale sẵn.
+    scaler_y : sklearn scaler | None
+        - Nếu truyền: kết quả dự báo (đã scale) sẽ được inverse_transform
+          về đơn vị Sales gốc (VNĐ/doanh số thật).
+        - Nếu None: trả về kết quả ở thang đo hiện tại của model.
+    device : str | torch.device
+        "cpu" hoặc "cuda". Mặc định "cpu".
 
-        # Chuyển trạng thái LSTM thành một giá trị dự báo.
-        self.fc = nn.Linear(hidden_size, 1)
+    Trả về
+    ------
+    np.ndarray
+        Mảng 1 chiều shape (N,) — giá trị Sales dự báo.
+        - Nếu có scaler_y: đơn vị Sales gốc.
+        - Nếu không: đơn vị scale.
+    """
+    # 1. Chuyển model sang chế độ evaluation.
+    model.eval()
+    model = model.to(device)
 
-    def forward(self, x):
-        # x: (batch_size, 30, n_features)
-        output, (hidden, cell) = self.lstm(x)
+    # 2. Chuẩn bị X (tensor + scale nếu cần).
+    if not torch.is_tensor(X):
+        X = torch.tensor(X, dtype=torch.float32)
 
-        # Lấy output tại bước thời gian cuối cùng.
-        last_output = output[:, -1, :]
+    X = X.float()
 
-        # Dự báo doanh số ngày tiếp theo.
-        prediction = self.fc(last_output)
+    if scaler_X is not None:
+        n_features = X.shape[-1]
+        X_flat = X.reshape(-1, n_features).numpy()
+        X_scaled = scaler_X.transform(X_flat)
+        X = torch.tensor(X_scaled.reshape(X.shape), dtype=torch.float32)
 
-        # Trả về tensor có shape (batch_size,)
-        return prediction.squeeze(-1)
+    X = X.to(device)
 
+    # 3. Tắt tính gradient khi dự báo + tạo prediction.
+    with torch.no_grad():
+        preds_scaled = model(X).cpu().numpy().reshape(-1, 1)
 
-# 2. Chuyển dữ liệu đã tạo sliding window thành tensor.
-# X_train: (N, 30, n_features)
-# y_train: (N,)
-X_tensor = torch.tensor(X_train, dtype=torch.float32)
-y_tensor = torch.tensor(y_train, dtype=torch.float32)
+    # 4. Chuyển kết quả về đơn vị doanh số gốc nếu trước đó đã chuẩn hóa target.
+    if scaler_y is not None:
+        preds = scaler_y.inverse_transform(preds_scaled).ravel()
+    else:
+        preds = preds_scaled.ravel()
 
-dataset = TensorDataset(X_tensor, y_tensor)
-
-# Không shuffle theo thời gian ở bước chia dữ liệu.
-# Với các window đã tạo từ train, shuffle mẫu trong train
-# thường được chấp nhận khi huấn luyện mô hình dự báo.
-loader = DataLoader(dataset, batch_size=64, shuffle=True)
-
-
-# 3. Khởi tạo mô hình, hàm mất mát và bộ tối ưu.
-model = LSTMForecaster(n_features=X_tensor.shape[2])
-criterion = nn.MSELoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+    return preds
 
 
-# 4. Huấn luyện mô hình.
-for epoch in range(20):
-    model.train()
-    total_loss = 0.0
+# ============================================================
+# HÀM HỖ TRỢ
+# ============================================================
+def predict_all(model, X_val, X_test, scaler_X=None, scaler_y=None, device="cpu"):
+    """
+    Dự báo đồng thời val + test. Tiện cho bước đánh giá.
+    Trả về (y_val_pred, y_test_pred).
+    """
+    y_val_pred = predict(model, X_val, scaler_X=scaler_X, scaler_y=scaler_y, device=device)
+    y_test_pred = predict(model, X_test, scaler_X=scaler_X, scaler_y=scaler_y, device=device)
+    return y_val_pred, y_test_pred
 
-    for X_batch, y_batch in loader:
-        optimizer.zero_grad()
 
-        predictions = model(X_batch)
-        loss = criterion(predictions, y_batch)
+def predict_residuals(model, X_val, y_val_true, scaler_X=None, scaler_y=None, device="cpu"):
+    """
+    Dự báo trên val và tính residuals = y_true - y_pred.
+    Dùng cho bước Inventory Optimization.
 
-        loss.backward()
-        optimizer.step()
+    Trả về
+    ------
+    (y_val_pred, residuals) : tuple(np.ndarray, np.ndarray)
+    """
+    y_val_pred = predict(model, X_val, scaler_X=scaler_X, scaler_y=scaler_y, device=device)
 
-        total_loss += loss.item() * len(X_batch)
+    if torch.is_tensor(y_val_true):
+        y_val_true = y_val_true.numpy()
+    y_val_true = np.asarray(y_val_true, dtype=float).ravel()
 
-    average_loss = total_loss / len(dataset)
-    print(f"Epoch {epoch + 1}: loss={average_loss:.4f}")
+    residuals = y_val_true - y_val_pred
+    return y_val_pred, residuals

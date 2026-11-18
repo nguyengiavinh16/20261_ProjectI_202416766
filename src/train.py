@@ -9,24 +9,6 @@ from pathlib import Path
 
 def train_model(model, X_train, y_train, config,
                 X_val=None, y_val=None):
-    """
-    Huấn luyện model LSTM.
-
-    Tham số
-    -------
-    model : torch.nn.Module
-        Model đã khởi tạo sẵn (VD: LSTMModel(n_features=5, ...)).
-    X_train, y_train : torch.Tensor
-        Đã scale sẵn.
-    config : dict
-        epochs, lr, batch_size, patience, device
-    X_val, y_val : torch.Tensor hoặc None
-        Nếu có → theo dõi val loss + early stopping.
-
-    Trả về
-    ------
-    dict: model, best_val_loss, train_losses, val_losses, stopped_epoch
-    """
     device     = config.get("device", "cpu")
     epochs     = config["epochs"]
     lr         = config["lr"]
@@ -101,7 +83,7 @@ def train_model(model, X_train, y_train, config,
         else:
             wait += 1
             if has_val and wait >= patience:
-                print(f"⏹ Early stopping tại epoch {epoch} | best={best_val:.4f}")
+                print(f"Early stopping tại epoch {epoch} | best={best_val:.4f}")
                 break
 
     if best_state is not None:
@@ -122,4 +104,4 @@ def save_model(model, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), path)
-    print(f"✅ Đã lưu model → {path}")
+    print(f"Đã lưu model → {path}")

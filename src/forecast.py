@@ -10,40 +10,7 @@
 import numpy as np
 import torch
 
-
-# ============================================================
-# HÀM CHÍNH
-# ============================================================
 def predict(model, X, scaler_X=None, scaler_y=None, device="cpu"):
-    """
-    Tạo dự báo từ model LSTM đã huấn luyện.
-
-    Tham số
-    -------
-    model : torch.nn.Module
-        Model LSTM đã train (đã có trọng số tốt).
-    X : torch.Tensor hoặc np.ndarray
-        Dữ liệu đầu vào, shape (N, lookback, n_features).
-        Có thể là dữ liệu CHƯA scale hoặc ĐÃ scale — tùy việc có
-        truyền `scaler_X` hay không.
-    scaler_X : sklearn scaler | None
-        - Nếu truyền: X sẽ được transform bằng scaler_X trước khi dự báo.
-          → Dùng khi X của bạn còn là giá trị gốc (chưa scale).
-        - Nếu None: X được coi là đã scale sẵn.
-    scaler_y : sklearn scaler | None
-        - Nếu truyền: kết quả dự báo (đã scale) sẽ được inverse_transform
-          về đơn vị Sales gốc (VNĐ/doanh số thật).
-        - Nếu None: trả về kết quả ở thang đo hiện tại của model.
-    device : str | torch.device
-        "cpu" hoặc "cuda". Mặc định "cpu".
-
-    Trả về
-    ------
-    np.ndarray
-        Mảng 1 chiều shape (N,) — giá trị Sales dự báo.
-        - Nếu có scaler_y: đơn vị Sales gốc.
-        - Nếu không: đơn vị scale.
-    """
     # 1. Chuyển model sang chế độ evaluation.
     model.eval()
     model = model.to(device)

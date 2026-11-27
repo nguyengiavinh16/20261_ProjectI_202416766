@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<!-- Giáo trình HTML đi kèm mã nguồn: giảng dạy React, TypeScript, Docker và kiến trúc ML Studio.
+     Đây là tài liệu học tập độc lập, không chứa backend executable. -->
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Giáo trình từ nền tảng web đến React · TypeScript · Docker và ML platform với dataset/config/optimization tùy chọn.">
+<title>Configurable ML Studio — Giáo trình & Lộ trình xây dựng app</title>
+<style>
+:root {--bg:#f5f7fb;--paper:#fff;--ink:#18243d;--muted:#627086;--soft:#e7ecf4;--line:#dfe6f0;--accent:#3165d3;--accent2:#1844aa;--accent-bg:#eaf0ff;--green:#0b8060;--good:#e9f8f1;--warn:#fff5e3;--warning-ink:#875815;--code:#0b162b;--code-fg:#e1e9f8;--shadow:0 14px 38px rgba(25,40,67,.055)}
+:root[data-theme="dark"] {--bg:#0b1220;--paper:#111d30;--ink:#e8eef9;--muted:#a9b7cb;--soft:#27364b;--line:#2a3a50;--accent:#85aeff;--accent2:#c8d9ff;--accent-bg:#1b3155;--green:#75dcc0;--good:#113e35;--warn:#40321c;--warning-ink:#f7ce7f;--code:#050c1a;--code-fg:#dce6f7;--shadow:0 12px 30px rgba(0,0,0,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;line-height:1.76;font-size:15.2px}button,input{font:inherit}button{cursor:pointer}a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.top-line{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#3a7ffc,#45d4bb);width:0%;z-index:150;transition:width .08s}
+.topbar{height:70px;background:color-mix(in srgb,var(--paper) 93%,transparent);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 28px;position:sticky;top:0;z-index:100;backdrop-filter:blur(18px)}.logo{font-weight:830;font-size:17px;letter-spacing:-.04em;white-space:nowrap;color:var(--ink)}.logo .symbol{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:9px;border-radius:10px;color:white;background:linear-gradient(135deg,#2d5add,#36afcb);font-size:15px}.top-actions{display:flex;align-items:center;gap:10px}.pill{font-size:11px;border-radius:999px;padding:4px 10px;background:var(--accent-bg);color:var(--accent);font-weight:800;white-space:nowrap}.iconbtn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:14px}.iconbtn:hover{background:var(--soft)}
+.layout{display:grid;grid-template-columns:304px minmax(0,1fr);min-height:calc(100vh - 70px)}.sidebar{position:sticky;top:70px;height:calc(100vh - 70px);overflow:auto;background:var(--paper);border-right:1px solid var(--line);padding:24px 15px 42px 20px;scrollbar-width:thin}.side-kicker{font-size:10px;letter-spacing:.17em;color:var(--muted);font-weight:800;margin:5px 10px 10px}.searchbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:7px 12px;border-radius:12px;background:var(--bg);margin:0 5px 18px}.searchbox input{outline:0;border:0;background:transparent;color:var(--ink);font-size:13px;width:100%;min-width:0}.nav-group{font-weight:800;text-transform:uppercase;letter-spacing:.09em;font-size:10px;color:var(--muted);margin:21px 9px 8px;line-height:1.55}.nav-item{display:block;color:var(--muted);font-size:12.7px;padding:8px 10px;border-radius:8px;line-height:1.35;margin:1px 2px;transition:background .12s,color .12s}.nav-item:hover,.nav-item.current{background:var(--accent-bg);color:var(--accent2);text-decoration:none}.nav-item.current{font-weight:750}.side-bottom{margin:22px 5px 0;border-top:1px solid var(--line);padding-top:18px}.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}.progress-track{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#3165d3,#35bfa7);width:0%;transition:width .3s}.side-foot{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.55}
+.content-shell{min-width:0;padding:34px clamp(16px,4.2vw,72px) 100px}.document{max-width:1050px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:clamp(20px,4.2vw,64px);box-shadow:var(--shadow)}.hero{max-width:1050px;margin:0 auto 18px;padding:clamp(22px,4vw,44px);border-radius:22px;color:#f5f8ff;background:radial-gradient(circle at 85% 10%,rgba(96,190,236,.27),transparent 36%),linear-gradient(116deg,#0c1b3b,#153c75 75%,#1b588c);overflow:hidden}.hero .tag{display:inline-block;border:1px solid #fff5;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#bfe5ff}.hero h1{font-size:clamp(28px,4.2vw,48px);letter-spacing:-.045em;line-height:1.14;max-width:730px;margin:16px 0 14px}.hero p{max-width:770px;color:#d8e6fb;margin:0}.hero-stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.hero-stat{background:#ffffff16;border:1px solid #ffffff24;padding:10px 15px;border-radius:11px;font-size:12px}.hero-stat strong{display:block;font-size:20px;color:white}.hero .hero-link{display:inline-flex;align-items:center;background:#ecf4ff;color:#173363;font-size:13px;font-weight:800;border-radius:10px;margin-top:24px;padding:10px 16px;text-decoration:none}
+.document h1{font-size:clamp(24px,3vw,32px);line-height:1.25;letter-spacing:-.035em;margin:65px 0 26px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)}.document h1:first-child{display:none}.document h2{font-size:clamp(19px,2.3vw,25px);letter-spacing:-.025em;line-height:1.4;margin:50px 0 15px;padding-bottom:9px;border-bottom:1px solid var(--line);color:var(--ink)}.document h3{font-size:17px;letter-spacing:-.012em;margin:32px 0 12px;line-height:1.4}.document p{margin:13px 0}.document strong{font-weight:750}.document ul,.document ol{padding-left:25px;margin:12px 0 17px}.document li{padding-left:3px;margin:6px 0}.document blockquote{margin:18px 0;padding:16px 20px;border-left:4px solid var(--accent);background:var(--accent-bg);color:var(--ink);border-radius:0 10px 10px 0}.document blockquote p{margin:0}.document hr{border:none;border-top:1px dashed var(--line);margin:45px 0}.document p code,.document td code,.document li code{background:var(--accent-bg);border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:var(--accent2);font-size:.91em;overflow-wrap:anywhere}.document code,.document pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.document table{width:100%;border-collapse:collapse;margin:21px 0 25px;font-size:13.4px;display:block;overflow-x:auto;white-space:normal}.document th{background:var(--bg);text-align:left;color:var(--ink);font-weight:800;white-space:nowrap}.document td,.document th{border-bottom:1px solid var(--line);padding:12px 15px;vertical-align:top}.document tr:hover td{background:color-mix(in srgb,var(--bg) 60%,transparent)}.document .notice{padding:16px 19px;border-radius:12px;margin:20px 0;border:1px solid var(--line);line-height:1.68;font-size:14px}.notice.note{background:var(--accent-bg);border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}.notice.warn{background:var(--warn);color:var(--warning-ink)}.notice.good{background:var(--good);color:var(--green)}
+.code-box{border-radius:12px;background:var(--code);border:1px solid #334260;margin:18px 0 28px;overflow:hidden;max-width:100%}.code-toolbar{display:flex;justify-content:space-between;align-items:center;padding:8px 13px;border-bottom:1px solid #ffffff18;background:#ffffff08;color:#93a7c5;letter-spacing:.10em;font-size:10px;font-weight:800}.copy-code{border:1px solid #ffffff30;background:#ffffff09;color:#dfeaff;font-size:11px;padding:5px 9px;border-radius:7px;letter-spacing:0}.copy-code:hover{background:#ffffff20}.code-box pre{margin:0!important;padding:18px 21px!important;overflow:auto;background:transparent!important;color:var(--code-fg);font-size:12.25px;line-height:1.65;max-height:550px;tab-size:4}.code-box code{white-space:pre;word-break:normal}.mark-lesson{font-size:10px;color:var(--muted);background:transparent;border:1px solid var(--line);padding:6px 11px;border-radius:999px;margin:0 0 9px;opacity:.8}.mark-lesson:hover{opacity:1;border-color:var(--accent)}.mark-lesson.done{background:var(--good);border-color:var(--green);color:var(--green);opacity:1;font-weight:800}.document details{margin:12px 0;padding:13px 17px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}.document summary{cursor:pointer;font-weight:700;color:var(--ink)}.document details p{margin-bottom:0}.track-check{accent-color:var(--green);margin-right:7px;transform:scale(1.1)}.document li:has(> input.track-check){list-style:none;margin-left:-18px}.footer{max-width:1050px;text-align:center;margin:24px auto;color:var(--muted);font-size:12px}.backtop{position:fixed;right:20px;bottom:19px;display:none;border-radius:12px;padding:10px 13px;background:var(--accent2);color:white;border:none;box-shadow:var(--shadow)}.backtop.show{display:block}.mobile-toc{display:none}.search-empty{padding:10px;color:var(--muted);font-size:12px}.print-note{font-size:12px;color:var(--muted);margin-top:8px}
+.nav-item[hidden],.nav-group[hidden]{display:none!important}
+@media(max-width:980px){.layout{grid-template-columns:250px minmax(0,1fr)}.sidebar{padding-left:10px}.content-shell{padding:18px}.document{padding:25px}}
+@media(max-width:750px){.topbar{padding:0 14px;height:60px}.layout{display:block}.sidebar{position:fixed;z-index:90;top:60px;height:calc(100dvh - 60px);width:min(310px,88vw);box-shadow:14px 0 40px #0004;transform:translateX(-110%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.mobile-toc{display:block}.content-shell{padding:14px}.hero,.document{border-radius:15px}.document{padding:22px 17px}.hero{padding:26px}.hero h1{font-size:28px}.top-actions .pill{display:none}.topbar .logo{font-size:14px}.top-actions{gap:5px;flex-shrink:0}.top-actions .iconbtn{white-space:nowrap;padding:8px 10px;min-width:37px}.hide-mobile{display:none}.document table{font-size:12px}.document td,.document th{padding:9px 11px}html{scroll-padding-top:72px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{body{background:#fff!important;color:#111!important;font-size:10.5pt}.topbar,.sidebar,.top-line,.backtop,.mark-lesson,.copy-code,.hero-link{display:none!important}.layout{display:block}.content-shell{padding:0}.hero{color:#111;background:white;border:1px solid #ccc}.hero h1,.hero p{color:#111}.document{border:0;box-shadow:none;padding:0;max-width:none}.document h1:first-child{display:block}.code-box{break-inside:avoid;background:#f6f6f6!important;color:#111;border-color:#aaa}.code-toolbar{display:none}.code-box pre{color:#111!important;max-height:none;white-space:pre-wrap}.document h1{break-before:page}.document h2,.document h3{break-after:avoid}a{color:#222;text-decoration:underline}}
+</style>
+</head>
+<body>
+<div id="read-bar" class="top-line"></div>
+<header class="topbar">
+ <div class="logo"><span class="symbol">◈</span> ML Studio <span style="color:var(--muted);font-weight:500">/ Handbook</span></div>
+ <div class="top-actions"><span class="pill">Giáo trình thực hành · 2026</span><button id="toc-btn" class="iconbtn mobile-toc" title="Mở mục lục">☰<span class="hide-mobile"> Mục lục</span></button><button id="theme-btn" class="iconbtn" title="Chuyển sáng/tối">☾ Tối</button><button class="iconbtn" onclick="window.print()" title="In hoặc lưu PDF">⎙<span class="hide-mobile"> In</span></button></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="side-kicker">MỤC LỤC BÀI HỌC</div>
+  <label class="searchbox"><span aria-hidden="true">⌕</span><input id="nav-search" type="search" autocomplete="off" placeholder="Tìm chương: React, Docker..." aria-label="Tìm trong mục lục"></label>
+  <div id="search-count" class="search-empty" aria-live="polite"></div>
+  <nav id="side-nav" aria-label="Danh sách chương"></nav>
+  <div class="side-bottom"><div class="progress-label"><span>Đã hoàn thành</span><strong id="progress-num">0/24</strong></div><div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div><p class="side-foot">Đánh dấu đã học ở cuối tiêu đề mỗi chương. Tiến độ được lưu trong trình duyệt này, không đồng bộ lên server.</p></div>
+</aside>
+<div class="content-shell">
+ <section class="hero"><span class="tag">FULL-STACK × MACHINE LEARNING</span><h1>Học React · TypeScript · Docker và tự xây dựng ML Studio</h1><p>Giáo trình từ nền tảng web đến React · TypeScript · Docker và ML platform với dataset/config/optimization tùy chọn. Học nền tảng trước, xây engine chuẩn, tạo API, thiết kế wizard, thử nghiệm và đóng gói.</p><div class="hero-stats"><span class="hero-stat"><strong>24</strong>chương có mục tiêu rõ</span><span class="hero-stat"><strong>68</strong>khối code / ví dụ</span><span class="hero-stat"><strong id="hero-progress">0/24 chương</strong>tiến độ đã học</span></div><a class="hero-link" href="#0-buc-tranh-tong-the-va-cach-hoc">Bắt đầu từ nền tảng ↘</a></section>
+ <main class="document" id="main-content">
+  <h1 id="tu-repo-python-en-configurable-ml-studio">TỪ REPO PYTHON ĐẾN CONFIGURABLE ML STUDIO</h1>
+<blockquote>
+<p><strong>Giáo trình + sổ tay xây dựng sản phẩm</strong> · Phiên bản 19/11/2026 · Dành cho người biết Python/ML nhưng mới học web. Nội dung thiết kế theo định hướng đã thống nhất: người dùng tải <strong>dataset bất kỳ trong phạm vi bài toán được hỗ trợ</strong>, chọn mô hình, chỉnh tham số, <strong>bật/tắt tối ưu hóa</strong>, chạy thí nghiệm, xem và xuất kết quả; cuối cùng đóng gói bằng Docker.</p>
+</blockquote>
+<div class="notice note"><strong>Cách dùng tài liệu:</strong> Học lần lượt <strong>Phần A (kiến thức)</strong> trước, sau đó thực hiện <strong>Phần B (kiến trúc)</strong> và <strong>Phần C (code từng bước)</strong>. Mỗi chương có mục tiêu, ví dụ, lỗi thường gặp hoặc bài tập. Mẫu code là <em>vertical slice</em> tối giản có thể làm nền, <strong>không phải repo cũ đã được chuyển đổi tự động</strong>. Cần tích hợp các mô hình/thuật toán thật của repo vào các interface được chỉ ra.</div>
+<h2 id="0-buc-tranh-tong-the-va-cach-hoc">0. Bức tranh tổng thể và cách học</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="0-buc-tranh-tong-the-va-cach-hoc" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="0-1-san-pham-cuoi-cung-trong-ra-sao">0.1 Sản phẩm cuối cùng trông ra sao?</h3>
+<p>Luồng sử dụng tiêu chuẩn là: <strong>Upload dataset → Preview &amp; validate → Chọn bài toán + cột → Split/Preprocess → Chọn model → Nhập hyperparameters → Tùy chọn optimization → Run → Theo dõi job → Metrics, biểu đồ, tải artifacts</strong>. Bạn phải thiết kế luồng đó trước khi vội làm trang web đẹp.</p>
+<table>
+<thead>
+<tr>
+<th>Chức năng</th>
+<th>MVP bắt buộc</th>
+<th>Giai đoạn mở rộng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upload</td>
+<td>CSV, giới hạn dung lượng, xem trước 10 dòng</td>
+<td>XLSX, Parquet, lưu lịch sử dataset</td>
+</tr>
+<tr>
+<td>Cấu hình dữ liệu</td>
+<td>Cột target, features, task type, split, random seed</td>
+<td>Date/time column, group, categorical encoding wizard</td>
+</tr>
+<tr>
+<td>Mô hình</td>
+<td>1 baseline sklearn thật + adapter mô hình repo</td>
+<td>Các model khác, so sánh song song</td>
+</tr>
+<tr>
+<td>Tối ưu hóa</td>
+<td>Switch bật/tắt, một thuật toán tìm kiếm, n_trials</td>
+<td>Optuna pruning, nhiều search space, budget GPU</td>
+</tr>
+<tr>
+<td>Chạy tác vụ</td>
+<td>Job ID, status, progress, log, thông báo lỗi</td>
+<td>Redis queue/Celery/RQ, resume, cancellation</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Metrics trên test, hyperparameters, tải JSON</td>
+<td>Training history, inference, xuất model, dashboard</td>
+</tr>
+<tr>
+<td>Đóng gói</td>
+<td>Docker Compose (frontend + backend)</td>
+<td>CI/CD, HTTPS, auth, executable desktop</td>
+</tr>
+</tbody>
+</table>
+<div class="notice warn"><strong>Ranh giới quan trọng:</strong> “Chọn dataset tùy ý” KHÔNG đồng nghĩa “bất kỳ file CSV nào đều huấn luyện được LSTM”. Bản đầu nên hỗ trợ <strong>hồi quy trên bảng dữ liệu số</strong> và <strong>dự báo chuỗi thời gian đơn biến</strong> như hai task rõ ràng; mỗi task có schema, split, metric và model tương thích. Không nhận file tùy ý rồi tự đoán nhãn.</div>
+<h3 id="0-2-ke-hoach-hoc-theo-tuan">0.2 Kế hoạch học theo tuần</h3>
+<table>
+<thead>
+<tr>
+<th>Tuần</th>
+<th>Học gì?</th>
+<th>Sản phẩm chứng minh đã hiểu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Web, HTML/CSS, JS cơ bản, npm, HTTP/JSON</td>
+<td>Trang tĩnh gọi API mẫu</td>
+</tr>
+<tr>
+<td>2</td>
+<td>TypeScript: type, interface, union, generics, async</td>
+<td>Type an toàn cho Dataset/Experiment</td>
+</tr>
+<tr>
+<td>3</td>
+<td>React: JSX, props, state, forms, effect, custom hooks</td>
+<td>Wizard 4 bước dùng dữ liệu giả</td>
+</tr>
+<tr>
+<td>4</td>
+<td>FastAPI, Pydantic, upload, CORS, async jobs</td>
+<td>API <code>/health</code>, <code>/datasets</code>, <code>/experiments</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tách ML engine, validation, preprocessing, đánh giá</td>
+<td>Huấn luyện baseline trên hai CSV khác nhau</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Optional optimization, logging, evaluation đúng</td>
+<td>So sánh có/không optimization</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Dockerfile, volume, Compose, WSL2, troubleshooting</td>
+<td><code>docker compose up --build</code> chạy được</td>
+</tr>
+<tr>
+<td>8</td>
+<td>E2E tests, lỗi, UI, tài liệu và phát hành</td>
+<td>Demo trọn luồng + checklist nghiệm thu</td>
+</tr>
+</tbody>
+</table>
+<h3 id="0-3-can-cai-gi-tren-windows">0.3 Cần cài gì trên Windows?</h3>
+<ol>
+<li><strong>Git</strong>, <strong>VS Code</strong> và extension Python, Pylance, ESLint, Docker.</li>
+<li><strong>Python 3.11</strong> (chọn bản tương thích dependencies của repo; có thể giữ Python 3.10 nếu stack cũ bắt buộc). Dùng <code>python --version</code>.</li>
+<li><strong>Node.js LTS đáp ứng yêu cầu Vite hiện tại</strong> (xem tài liệu Vite ở cuối; tại thời điểm biên soạn Vite yêu cầu Node 20.19+ hoặc 22.12+, có template đòi cao hơn). Dùng <code>node -v; npm -v</code>.</li>
+<li><strong>Docker Desktop</strong> + WSL 2 chạy khỏe; dùng <code>wsl --status</code>, <code>docker version</code>, <code>docker compose version</code>.</li>
+<li>Trình duyệt Chrome/Edge, DevTools bằng phím F12.</li>
+</ol>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell"># Windows PowerShell: kiểm tra môi trường
+python --version
+node --version
+npm --version
+git --version
+wsl --status
+docker version
+docker compose version
+</code></pre></div>
+<p><strong>Bài tập đầu vào:</strong> Mở DevTools → tab Network; vào một website bất kỳ, xem URL, status code và response của một request. Phân biệt request HTML và request JSON.</p>
+<hr/>
+<h1 id="phan-a-hoc-u-kien-thuc-truoc-khi-viet-app">PHẦN A — HỌC ĐỦ KIẾN THỨC TRƯỚC KHI VIẾT APP</h1>
+<h2 id="1-ban-chat-cua-web-browser-server-va-http">1. Bản chất của web: browser, server và HTTP</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="1-ban-chat-cua-web-browser-server-va-http" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="1-1-browser-khong-chay-truc-tiep-python-model">1.1 Browser không chạy trực tiếp Python model</h3>
+<p>Browser thực thi <strong>HTML (cấu trúc), CSS (kiểu dáng), JavaScript (tương tác)</strong>. Mô hình ML Python tồn tại ở <strong>backend</strong>, thường chạy trong tiến trình riêng. Frontend gửi yêu cầu HTTP tới backend; backend tải dữ liệu, gọi model và trả JSON; React hiển thị JSON đó. Không đưa model Python vào React bằng cách import file <code>.py</code>.</p>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">Người dùng
+    |
+    v
+Browser (React / TypeScript)
+    |  POST /api/datasets        POST /api/experiments
+    |  GET /api/experiments/{id}
+    v
+FastAPI (Python, validation, job orchestration)
+    |             |               |
+    v             v               v
+Data pipeline   Model registry   Experiment store
+    \             |              /
+     \------------v-------------/
+          Training / Optimization
+                   |
+                   v
+        Metrics + Logs + Artifacts
+</code></pre></div>
+<h3 id="1-2-url-method-status-body-va-json">1.2 URL, method, status, body và JSON</h3>
+<table>
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+<th>Ví dụ trong app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td>Lấy tài nguyên, không làm thay đổi có chủ đích</td>
+<td><code>GET /api/datasets/abc</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>Tạo tài nguyên/chạy hành động</td>
+<td><code>POST /api/experiments</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>Xóa tài nguyên</td>
+<td><code>DELETE /api/datasets/abc</code></td>
+</tr>
+<tr>
+<td><code>200</code></td>
+<td>Thành công</td>
+<td>Lấy kết quả</td>
+</tr>
+<tr>
+<td><code>201</code></td>
+<td>Tạo thành công</td>
+<td>Tạo dataset</td>
+</tr>
+<tr>
+<td><code>202</code></td>
+<td>Chấp nhận job, còn chạy</td>
+<td>Chạy thí nghiệm async</td>
+</tr>
+<tr>
+<td><code>400/422</code></td>
+<td>Dữ liệu/cấu hình không hợp lệ</td>
+<td>Chọn target không tồn tại</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>Không tồn tại</td>
+<td>ID không tìm thấy</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td>Lỗi server ngoài dự tính</td>
+<td>Model runtime error</td>
+</tr>
+</tbody>
+</table>
+<div class="code-box"><div class="code-toolbar"><span>HTTP</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-http">POST /api/experiments HTTP/1.1
+Content-Type: application/json
+
+{
+  "dataset_id": "d_123",
+  "task_type": "tabular_regression",
+  "target_column": "sales",
+  "feature_columns": ["ad_spend", "price"],
+  "model": {"name": "linear_regression", "params": {}},
+  "optimization": {"enabled": false},
+  "test_size": 0.2,
+  "seed": 42
+}
+</code></pre></div>
+<div class="code-box"><div class="code-toolbar"><span>JSON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-json">{"experiment_id":"exp_456","status":"queued"}
+</code></pre></div>
+<p><strong>Nắm bản chất:</strong> API là <em>hợp đồng</em> giữa frontend/backend: URL + HTTP method + request schema + response schema + mã lỗi. Hãy thiết kế trước rồi mới viết code.</p>
+<h3 id="1-3-json-va-multipart-form-data-khac-nhau-the-nao">1.3 JSON và multipart/form-data khác nhau thế nào?</h3>
+<p><code>application/json</code> phù hợp gửi cấu hình (<code>model</code>, <code>params</code>, <code>seed</code>). File CSV upload cần <code>multipart/form-data</code> với <code>FormData</code> trong browser và <code>UploadFile</code> trong FastAPI. <strong>Không tự set <code>Content-Type: multipart/form-data</code></strong> khi dùng <code>fetch</code> + <code>FormData</code>; browser phải thêm boundary đúng.</p>
+<h3 id="1-4-cors-localhost-va-port">1.4 CORS, localhost và port</h3>
+<p><code>http://localhost:5173</code> (Vite) và <code>http://localhost:8000</code> (FastAPI) là <strong>khác origin</strong> vì port khác. Backend cần cho phép origin frontend khi phát triển. Khi đóng gói, có thể dùng reverse proxy <code>/api</code> để browser nhìn thấy cùng một origin. <strong><code>localhost</code> trong container chỉ chính container đó</strong>, không chỉ host và cũng không chỉ service khác; dịch vụ gọi nhau qua tên Compose như <code>http://api:8000</code>.</p>
+<p><strong>Thực hành:</strong> Vẽ tay luồng của nút <strong>Run Experiment</strong> từ click đến job ID, tới polling, tới biểu đồ kết quả. Ghi rõ nơi nào chạy TypeScript, nơi nào chạy Python.</p>
+<h2 id="2-html-css-javascript-toi-thieu-e-buoc-vao-react">2. HTML/CSS/JavaScript tối thiểu để bước vào React</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="2-html-css-javascript-toi-thieu-e-buoc-vao-react" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="2-1-html-la-cay-phan-tu-khong-phai-chuong-trinh-huan-luyen">2.1 HTML là cây phần tử, không phải chương trình huấn luyện</h3>
+<div class="code-box"><div class="code-toolbar"><span>HTML</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-html">&lt;main&gt;
+  &lt;h1&gt;New Experiment&lt;/h1&gt;
+  &lt;label for="dataset"&gt;Dataset&lt;/label&gt;
+  &lt;input id="dataset" type="file" accept=".csv" /&gt;
+  &lt;button type="button"&gt;Upload&lt;/button&gt;
+  &lt;p id="status" aria-live="polite"&gt;&lt;/p&gt;
+&lt;/main&gt;
+</code></pre></div>
+<p>HTML dùng thẻ mang ý nghĩa: <code>main</code>, <code>section</code>, <code>button</code>, <code>form</code>, <code>label</code>. <code>label</code> nối với <code>input</code> để dùng keyboard/accessibility tốt. Không dùng <code>&lt;div&gt;</code> cho tất cả khi có semantic element.</p>
+<h3 id="2-2-css-box-model-flex-va-grid">2.2 CSS: box model, flex và grid</h3>
+<div class="code-box"><div class="code-toolbar"><span>CSS</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-css">* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; }
+.card { padding: 24px; border: 1px solid #d8dce5; border-radius: 12px; }
+.form-row { display: flex; gap: 12px; align-items: center; }
+.dashboard { display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+@media (max-width: 720px) {
+  .dashboard { grid-template-columns: 1fr; }
+}
+</code></pre></div>
+<p><strong>Box model:</strong> content + padding + border + margin. <strong>Flex</strong> xếp các thành phần theo một chiều, <strong>Grid</strong> sắp cả hàng và cột. <strong>Responsive</strong> nghĩa là giao diện thích ứng màn hình hẹp, không phải đơn thuần thu nhỏ.</p>
+<h3 id="2-3-javascript-bien-function-object-array">2.3 JavaScript: biến, function, object, array</h3>
+<div class="code-box"><div class="code-toolbar"><span>JAVASCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-javascript">const experiment = { model: "lstm", epochs: 50, optimization: false };
+let progress = 0;
+
+function describe(config) {
+  return `${config.model}: ${config.epochs} epochs`;
+}
+
+const names = ["lstm", "linear_regression"];
+const options = names.map((name) =&gt; ({ label: name, value: name }));
+const chosen = names.filter((name) =&gt; name !== "lstm");
+</code></pre></div>
+<ul>
+<li><code>const</code>: không gán lại binding; <strong>object vẫn có thể bị chỉnh</strong> nếu không dùng immutable pattern.</li>
+<li><code>let</code>: cho phép gán lại, ít dùng hơn <code>const</code>.</li>
+<li><code>map</code>: biến đổi từng phần tử; <code>filter</code>: giữ phần tử thỏa điều kiện; <code>find</code>: tìm phần tử đầu tiên; <code>reduce</code>: gom kết quả.</li>
+<li><code>{...old, epochs: 100}</code>: tạo object mới, rất quan trọng trong React state.</li>
+</ul>
+<h3 id="2-4-promise-async-await-va-xu-ly-loi">2.4 Promise, async/await và xử lý lỗi</h3>
+<p>HTTP mất thời gian; JavaScript không chặn toàn bộ giao diện trong lúc chờ API.</p>
+<div class="code-box"><div class="code-toolbar"><span>JAVASCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-javascript">async function loadExperiment(id) {
+  const response = await fetch(`/api/experiments/${id}`);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return await response.json();
+}
+
+try {
+  const data = await loadExperiment("exp_1");
+  console.log(data.status);
+} catch (error) {
+  console.error("Không thể lấy thí nghiệm:", error);
+}
+</code></pre></div>
+<p><code>fetch</code> <strong>không tự throw khi HTTP 404/500</strong>; phải tự kiểm tra <code>.ok</code>. <strong>Promise</strong> đại diện một kết quả trong tương lai; <strong>await</strong> tạm dừng trong hàm <code>async</code>, không đồng nghĩa backend chạy xong model.</p>
+<h3 id="2-5-modules-npm-va-package-json">2.5 Modules, npm và package.json</h3>
+<p><code>import</code>/<code>export</code> giúp chia file. <code>npm</code> là package manager; <code>package.json</code> mô tả package/scripts/dependencies; <code>package-lock.json</code> ghi bản phụ thuộc cụ thể và nên commit. <code>npm install</code> phục vụ local, <code>npm ci</code> phù hợp build tái lập khi đã có lockfile.</p>
+<div class="code-box"><div class="code-toolbar"><span>JAVASCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-javascript">// src/utils/format.js
+export const percent = (x) =&gt; `${(x * 100).toFixed(1)}%`;
+
+// src/main.js
+import { percent } from "./utils/format.js";
+console.log(percent(0.125));
+</code></pre></div>
+<p><strong>Bài thực hành:</strong> Viết JS nhận mảng experiment, dùng <code>filter</code> lấy các job hoàn thành và <code>map</code> tạo danh sách <code>{id, metric}</code>. Tự giải thích vì sao không nên trực tiếp sửa <code>config.params.epochs</code> nếu object đó là React state.</p>
+<h2 id="3-typescript-tu-au-hoc-e-quan-ly-cau-hinh-ml-khong-bi-sai-kieu">3. TypeScript từ đầu — học để quản lý cấu hình ML không bị sai kiểu</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="3-typescript-tu-au-hoc-e-quan-ly-cau-hinh-ml-khong-bi-sai-kieu" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="3-1-typescript-la-gi-va-vi-sao-can">3.1 TypeScript là gì và vì sao cần?</h3>
+<p>TypeScript = JavaScript + hệ thống kiểm tra kiểu ở <strong>thời điểm phát triển/biên dịch</strong>. Code TS thường chuyển thành JS để browser chạy. TypeScript <strong>không tự xác thực JSON runtime</strong>: backend hoặc schema validator vẫn phải kiểm tra request từ mạng. Lợi ích với ML Studio: tránh nhầm <code>epochs</code> (number) thành <code>'50'</code> (string), sai tên trường, quên xử lý job error, truyền model không tương thích.</p>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">let epochs: number = 50;
+let modelName: string = "lstm";
+let optimization: boolean = false;
+let metrics: number[] = [0.8, 0.75];
+let name: string | null = null;
+</code></pre></div>
+<p>Compiler báo lỗi khi <code>epochs = "fifty"</code>, trước khi app được chạy. <strong>Type inference</strong> giúp không cần ghi kiểu cho mọi biến.</p>
+<h3 id="3-2-primitive-array-tuple-object-va-optional">3.2 Primitive, array, tuple, object và optional</h3>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">type DatasetColumn = {
+  name: string;
+  dtype: "numeric" | "categorical" | "datetime" | "text";
+  missing_count: number;
+};
+
+type DatasetPreview = {
+  id: string;
+  filename: string;
+  row_count: number;
+  columns: DatasetColumn[];
+  sample: Record&lt;string, string | number | null&gt;[];
+  time_column?: string; // Có thể thiếu
+};
+
+const range: [number, number] = [10, 100]; // tuple
+</code></pre></div>
+<p><code>type</code> mô tả object, union; <code>interface</code> cũng rất phù hợp object và có thể mở rộng. Dùng <code>?</code> cho optional; đừng vô tình hiểu optional = chuỗi rỗng. <code>Record&lt;K,V&gt;</code> là object có khóa K và giá trị V.</p>
+<h3 id="3-3-union-literal-types-discriminated-unions">3.3 Union, literal types, discriminated unions</h3>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">type ModelType = "linear_regression" | "lstm";
+type Job =
+  | { status: "queued"; id: string }
+  | { status: "running"; id: string; progress: number }
+  | { status: "completed"; id: string; metrics: Record&lt;string, number&gt; }
+  | { status: "failed"; id: string; error: string };
+
+function jobMessage(job: Job): string {
+  switch (job.status) {
+    case "queued": return "Đang đợi";
+    case "running": return `${Math.round(job.progress * 100)}%`;
+    case "completed": return `MAE: ${job.metrics.mae}`;
+    case "failed": return job.error;
+  }
+}
+</code></pre></div>
+<p>Tại mỗi <code>case</code>, TypeScript biết job có trường gì. <strong>Đừng làm <code>job.error!</code> khi job chưa chắc lỗi</strong>. Discriminated union rất phù hợp status API.</p>
+<h3 id="3-4-narrowing-unknown-va-type-guard">3.4 Narrowing, unknown và type guard</h3>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">function toErrorMessage(value: unknown): string {
+  if (value instanceof Error) return value.message;
+  if (typeof value === "string") return value;
+  return "Unknown error";
+}
+
+function isValidEpoch(x: unknown): x is number {
+  return typeof x === "number" &amp;&amp; Number.isInteger(x) &amp;&amp; x &gt; 0;
+}
+</code></pre></div>
+<p><code>unknown</code> buộc kiểm tra trước khi sử dụng; <code>any</code> bỏ qua type checker nên hạn chế tối đa. <code>as DatasetPreview</code> chỉ là assertion của developer, <strong>không xác thực response</strong>. Phía backend cần Pydantic; phía frontend có thể dùng Zod khi dự án lớn.</p>
+<h3 id="3-5-generics-va-api-client-typed">3.5 Generics và API client typed</h3>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">async function getJson&lt;T&gt;(path: string): Promise&lt;T&gt; {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`Request failed: ${r.status}`);
+  return (await r.json()) as T;
+}
+
+const dataset = await getJson&lt;DatasetPreview&gt;("/api/datasets/d_123");
+</code></pre></div>
+<p><strong><code>T</code> là tham số kiểu</strong> chứ không phải dữ liệu runtime. Hàm generic tái dùng cho các response khác nhau. <code>Promise&lt;T&gt;</code> nghĩa là Promise trả về T. Về lâu dài hãy sinh TS types từ OpenAPI để tránh backend và frontend lệch schema.</p>
+<h3 id="3-6-utility-types-va-tranh-cau-hinh-sai">3.6 Utility types và tránh cấu hình sai</h3>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">type OptimizationConfig =
+  | { enabled: false }
+  | { enabled: true; algorithm: "random" | "grid" | "optuna"; n_trials: number };
+
+type LSTMParams = {
+  hidden_size: number;
+  num_layers: number;
+  dropout: number;
+  learning_rate: number;
+  epochs: number;
+  batch_size: number;
+};
+
+type PartialLSTM = Partial&lt;LSTMParams&gt;;
+type LSTMKeys = keyof LSTMParams;
+type ReadOnlyParams = Readonly&lt;LSTMParams&gt;;
+</code></pre></div>
+<p><strong>Ý nghĩa cốt lõi:</strong> Khi <code>enabled: false</code> không cần <code>n_trials</code>; khi <code>enabled: true</code> buộc phải có thuật toán và số lần thử. Đây là cách mô hình hóa nghiệp vụ bằng type thay vì “nhiều if rải rác”.</p>
+<h3 id="3-7-su-khac-nhau-giua-compile-time-va-runtime">3.7 Sự khác nhau giữa compile time và runtime</h3>
+<table>
+<thead>
+<tr>
+<th>Vấn đề</th>
+<th>TypeScript giải quyết?</th>
+<th>Pydantic/backend giải quyết?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gõ sai tên property ở code frontend</td>
+<td>Có</td>
+<td>Không</td>
+</tr>
+<tr>
+<td>Người dùng nhập <code>epochs = -9</code></td>
+<td>Không tự động</td>
+<td>Có (và frontend nên validate UX)</td>
+</tr>
+<tr>
+<td>File CSV chứa <code>NaN</code> hay cột missing</td>
+<td>Không</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>Request độc hại gửi thẳng tới API</td>
+<td>Không</td>
+<td>Backend phải xử lý</td>
+</tr>
+<tr>
+<td>JSON từ API khác type khai báo</td>
+<td>Không tự bảo đảm</td>
+<td>Backend response model + runtime schema</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bài thực hành TypeScript:</strong> Định nghĩa <code>ExperimentConfig</code>, trong đó task <code>time_series</code> bắt buộc có <code>time_column</code>, <code>lookback</code>, <code>horizon</code>, còn <code>tabular_regression</code> không có. Viết hàm <code>validateConfig(config): string[]</code> và thử với 3 cấu hình lỗi. <strong>Tự kiểm tra:</strong> nếu xóa <code>n_trials</code> của optimizer đang bật thì IDE có cảnh báo không?</p>
+<h2 id="4-react-chuyen-sau-tu-duy-giao-dien-khai-bao">4. React chuyên sâu: tư duy giao diện khai báo</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="4-react-chuyen-sau-tu-duy-giao-dien-khai-bao" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="4-1-react-giai-quyet-ieu-gi">4.1 React giải quyết điều gì?</h3>
+<p>Trước React, bạn thường tìm một DOM node rồi tự <code>.textContent</code>, <code>.appendChild</code>. React cho bạn biểu diễn <strong>UI = f(state, props)</strong>: khi state đổi, React render lại phần cần thiết. Một component là <strong>function trả về JSX</strong>, tên viết hoa. Không tự thao tác DOM để sửa giá trị form nếu state đã kiểm soát nó.</p>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">function StatusBadge({ status }: { status: "running" | "completed" }) {
+  return &lt;span className={`badge badge-${status}`}&gt;{status}&lt;/span&gt;;
+}
+</code></pre></div>
+<h3 id="4-2-tao-du-an-vite-react-typescript">4.2 Tạo dự án Vite + React + TypeScript</h3>
+<div class="code-box"><div class="code-toolbar"><span>BASH</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-bash">npm create vite@latest frontend -- --template react-ts
+cd frontend
+npm install
+npm run dev
+# Vite thông báo URL dev server (thường http://localhost:5173)
+</code></pre></div>
+<p>Cấu trúc đáng nhớ: <code>index.html</code> là entry, <code>src/main.tsx</code> mount app, <code>src/App.tsx</code> là component, <code>src/index.css</code> chứa CSS. <code>.tsx</code> là TypeScript có JSX; <code>.ts</code> là logic không JSX. <code>npm run build</code> để tạo <code>dist/</code>.</p>
+<h3 id="4-3-jsx-va-cac-quy-tac-song-con">4.3 JSX và các quy tắc sống còn</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">function DatasetCard({ name, rows }: { name: string; rows: number }) {
+  return (
+    &lt;article className="card"&gt;
+      &lt;h3&gt;{name}&lt;/h3&gt;
+      &lt;p&gt;{rows.toLocaleString()} dòng&lt;/p&gt;
+      {rows &gt; 0 ? &lt;strong&gt;Ready&lt;/strong&gt; : &lt;em&gt;Empty&lt;/em&gt;}
+    &lt;/article&gt;
+  );
+}
+</code></pre></div>
+<p>JSX dùng <code>className</code> thay <code>class</code>, <code>{expression}</code> để chèn biểu thức, component phải trả về một root (hoặc fragment <code>&lt;&gt;...&lt;/&gt;</code>), thẻ phải đóng. <strong>Không đặt vòng <code>for</code> như statement trực tiếp trong JSX</strong>; dùng <code>map</code>.</p>
+<h3 id="4-4-props-component-composition-va-danh-sach-voi-key">4.4 Props, component composition và danh sách với key</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">type ModelOption = { id: string; label: string };
+
+function ModelList({ items, onChoose }: {
+  items: ModelOption[];
+  onChoose: (id: string) =&gt; void;
+}) {
+  return &lt;div&gt;{items.map(item =&gt; (
+    &lt;button key={item.id} onClick={() =&gt; onChoose(item.id)}&gt;
+      {item.label}
+    &lt;/button&gt;
+  ))}&lt;/div&gt;;
+}
+</code></pre></div>
+<p><strong>Props</strong> là đầu vào một chiều từ cha sang con. Con muốn thay đổi state của cha thì gọi callback <code>onChoose</code>. <code>key</code> cần ổn định (ID), không ưu tiên index nếu danh sách có thể chèn/xóa/sắp xếp. Tách <code>UploadDataset</code>, <code>ModelSelector</code>, <code>OptimizationSettings</code>, <code>ResultPanel</code> thành component có trách nhiệm riêng.</p>
+<h3 id="4-5-usestate-form-uoc-ieu-khien-controlled-input">4.5 <code>useState</code>: form được điều khiển (controlled input)</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">import { useState } from "react";
+
+function ExperimentForm() {
+  const [epochs, setEpochs] = useState&lt;number&gt;(50);
+  const [enabled, setEnabled] = useState(false);
+  return (
+    &lt;form onSubmit={(e) =&gt; { e.preventDefault(); console.log(epochs, enabled); }}&gt;
+      &lt;label&gt;Epochs
+        &lt;input type="number" min={1} value={epochs}
+          onChange={e =&gt; setEpochs(Number(e.target.value))} /&gt;
+      &lt;/label&gt;
+      &lt;label&gt;
+        &lt;input type="checkbox" checked={enabled}
+          onChange={e =&gt; setEnabled(e.target.checked)} /&gt;
+        Enable optimization
+      &lt;/label&gt;
+      &lt;button type="submit"&gt;Run&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+</code></pre></div>
+<p>Khi người dùng nhập số, browser vẫn cung cấp <strong>string</strong>, nên cần <code>Number(...)</code> và validate <code>NaN</code>/giới hạn trước khi submit. Khi dùng <code>checkbox</code>, lấy <code>checked</code>, không lấy <code>value</code>. <strong>React state là snapshot</strong>: <code>setEpochs</code> không thay đổi giá trị biến <code>epochs</code> ngay trong cùng handler.</p>
+<h3 id="4-6-immutable-updates-voi-object-va-array">4.6 Immutable updates với object và array</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">const [params, setParams] = useState({ epochs: 50, learning_rate: 0.001 });
+
+// ĐÚNG: thay object mới để React nhận biết
+setParams(previous =&gt; ({ ...previous, epochs: 100 }));
+
+// SAI: sửa trực tiếp object state
+// params.epochs = 100;
+// setParams(params);
+</code></pre></div>
+<p>Với mảng: <code>setItems(old =&gt; [...old, newItem])</code> để thêm, <code>filter</code> để xóa, <code>map</code> để sửa. <strong>Form có nhiều trường có thể dùng <code>useReducer</code></strong> để tập trung logic và dễ test.</p>
+<h3 id="4-7-useeffect-ong-bo-voi-he-thong-ben-ngoai">4.7 <code>useEffect</code>: đồng bộ với hệ thống bên ngoài</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">import { useEffect, useState } from "react";
+
+function JobStatus({ jobId }: { jobId: string }) {
+  const [status, setStatus] = useState("queued");
+  useEffect(() =&gt; {
+    let active = true;
+    const tick = async () =&gt; {
+      const r = await fetch(`/api/experiments/${jobId}`);
+      if (!r.ok) return;
+      const job = await r.json();
+      if (active) setStatus(job.status);
+    };
+    void tick();
+    const timer = window.setInterval(() =&gt; { void tick(); }, 2000);
+    return () =&gt; { active = false; window.clearInterval(timer); };
+  }, [jobId]);
+  return &lt;p&gt;Current status: {status}&lt;/p&gt;;
+}
+</code></pre></div>
+<p><strong>Hiểu thật kỹ:</strong> <code>useEffect</code> dùng khi cần đồng bộ với API/timer/subscription, <strong>không</strong> cần cho tính toán thuần từ props/state. Dependency array <code>[jobId]</code> nghĩa là khi ID đổi phải thiết lập lại effect. <code>cleanup</code> dọn timer; trong React Strict Mode môi trường dev, setup/cleanup có thể chạy thêm để phát hiện lỗi. Trong bản hoàn chỉnh cần <strong>dừng polling khi completed/failed</strong>, xử lý fetch bị lỗi và tránh request chồng nhau.</p>
+<h3 id="4-8-usememo-usecallback-custom-hooks-va-state-ownership">4.8 <code>useMemo</code>, <code>useCallback</code>, custom hooks và state ownership</h3>
+<ul>
+<li><code>useMemo</code> ghi nhớ kết quả tính toán nặng theo dependencies (ví dụ lọc hàng nghìn experiment); <strong>đừng thêm vào mọi chỗ</strong>.</li>
+<li><code>useCallback</code> giữ tham chiếu function ổn định khi có lợi ích thật (memoized child, effect dependency).</li>
+<li><strong>Custom hook</strong> (<code>useExperimentStatus</code>) đóng gói logic polling/status; không phải hàm bình thường có thể gọi tùy ý: hook phải được gọi ở top level của component/hook.</li>
+<li><strong>State ownership:</strong> trạng thái form đặt trong wizard; dữ liệu API kết quả đặt trong hook/tầng data fetching; theme có thể đặt ở app shell. <strong>Không dùng global state manager chỉ để quản lý 4 input.</strong></li>
+</ul>
+<h3 id="4-9-form-wizard-4-buoc-co-validation">4.9 Form wizard: 4 bước có validation</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">type Step = 1 | 2 | 3 | 4;
+const [step, setStep] = useState&lt;Step&gt;(1);
+const [datasetId, setDatasetId] = useState&lt;string | null&gt;(null);
+const [modelName, setModelName] = useState("linear_regression");
+const [optimize, setOptimize] = useState(false);
+
+function next() {
+  if (step === 1 &amp;&amp; !datasetId) return alert("Chưa upload dataset");
+  if (step &lt; 4) setStep((step + 1) as Step);
+}
+</code></pre></div>
+<p>Wizard đúng cần: <strong>bảo toàn cấu hình khi quay lại</strong>, báo lỗi dưới field, disable nút Run khi thiếu dữ liệu, hiển thị step hiện tại, kiểm tra model hỗ trợ task. Không hard-code mọi model cùng form hyperparameters; đọc <strong>schema model</strong> từ backend hoặc khai báo registry có version.</p>
+<h3 id="4-10-api-service-va-lifecycle-cua-request">4.10 API service và lifecycle của request</h3>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api";
+
+export async function uploadCsv(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${API_BASE}/datasets`, {
+    method: "POST", body: form,
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return response.json();
+}
+</code></pre></div>
+<p><code>VITE_*</code> là biến được <strong>nhúng vào bundle frontend khi build</strong>; không bao giờ đặt bí mật ở đây. Với Docker + Nginx, ưu tiên <code>VITE_API_BASE_URL=/api</code>. <strong>Loading, error, empty và success</strong> là bốn trạng thái UI cơ bản cần thiết kế cho mọi action.</p>
+<h3 id="4-11-react-de-sai-o-au">4.11 React dễ sai ở đâu?</h3>
+<table>
+<thead>
+<tr>
+<th>Lỗi</th>
+<th>Vì sao sai?</th>
+<th>Cách đúng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gọi hook trong <code>if</code></td>
+<td>Phá thứ tự hook</td>
+<td>Hook ở top level</td>
+</tr>
+<tr>
+<td><code>items.push(x)</code> vào state</td>
+<td>Mutation, render khó đoán</td>
+<td><code>setItems([...items, x])</code></td>
+</tr>
+<tr>
+<td><code>useEffect</code> để tính <code>total = a+b</code></td>
+<td>State dư, render dư</td>
+<td>Tính trực tiếp trong render</td>
+</tr>
+<tr>
+<td>Không có <code>key</code></td>
+<td>React khó theo dõi phần tử</td>
+<td>Key là stable ID</td>
+</tr>
+<tr>
+<td><code>fetch</code> mà không check <code>.ok</code></td>
+<td>500 vẫn vào nhánh success</td>
+<td>Check status, throw</td>
+</tr>
+<tr>
+<td>Vừa <code>defaultValue</code> vừa <code>value</code> không nhất quán</td>
+<td>Controlled/uncontrolled warnings</td>
+<td>Chọn một pattern</td>
+</tr>
+<tr>
+<td>Đặt token bí mật trong <code>VITE_...</code></td>
+<td>JS bundle bị lộ</td>
+<td>Giữ secret tại server</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bài thực hành React:</strong> Viết 3 component <code>DatasetUpload</code>, <code>ModelSelect</code>, <code>OptimizationToggle</code>. Tạo một màn hình wizard có nút Back/Next. Nếu bỏ tick optimization, các input <code>algorithm</code>, <code>n_trials</code> phải biến mất và payload gửi backend <strong>không cần</strong> hai trường đó. Tạo tình huống API upload trả 422 và hiển thị thông báo dễ hiểu.</p>
+<h2 id="5-docker-tu-ban-chat-en-trien-khai-that">5. Docker từ bản chất đến triển khai thật</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="5-docker-tu-ban-chat-en-trien-khai-that" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="5-1-tai-sao-python-main-py-tren-may-minh-chua-u">5.1 Tại sao <code>python main.py</code> trên máy mình chưa đủ?</h3>
+<p>Chương trình thường phụ thuộc <strong>Python version</strong>, <code>pip</code> packages, thư viện hệ thống, port, biến môi trường và đường dẫn. Trên máy khác, <code>pip install</code> sai version dễ gây lỗi. <strong>Container</strong> đóng gói môi trường thực thi; không phải máy ảo đầy đủ. Container dùng kernel của host Linux (Windows Docker Desktop thường chạy qua Linux VM/WSL2). Nhiều container có thể dùng chung image và mạng nội bộ.</p>
+<table>
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Tưởng tượng</th>
+<th>Vai trò trong ML Studio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dockerfile</code></td>
+<td>Công thức</td>
+<td>Hướng dẫn build backend/frontend</td>
+</tr>
+<tr>
+<td><code>Image</code></td>
+<td>Mẫu bất biến theo version</td>
+<td>Python runtime + code + dependencies</td>
+</tr>
+<tr>
+<td><code>Container</code></td>
+<td>Phiên chạy từ image</td>
+<td>FastAPI process hoặc Nginx process</td>
+</tr>
+<tr>
+<td><code>Volume</code></td>
+<td>Kho dữ liệu ngoài filesystem ngắn hạn của container</td>
+<td>CSV, SQLite, models, artifacts</td>
+</tr>
+<tr>
+<td><code>Network</code></td>
+<td>Kênh giao tiếp service</td>
+<td>Nginx proxy → FastAPI</td>
+</tr>
+<tr>
+<td><code>Compose</code></td>
+<td>Bản kế hoạch chạy nhiều container</td>
+<td>Frontend + API + (sau này) worker/Redis</td>
+</tr>
+<tr>
+<td>Registry</td>
+<td>Kho image</td>
+<td>Push image để triển khai nơi khác</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Phân biệt:</strong> <code>docker build</code> tạo image, <code>docker run</code> chạy một container, <code>docker compose up</code> dựng nhiều service có cấu hình định sẵn. <strong>Xóa container KHÔNG nên đồng nghĩa xóa dữ liệu người dùng</strong>, vì dữ liệu phải được lưu bằng volume/bên ngoài.</p>
+<h3 id="5-2-dockerfile-tung-lenh-co-y-nghia-gi">5.2 Dockerfile: từng lệnh có ý nghĩa gì?</h3>
+<div class="code-box"><div class="code-toolbar"><span>DOCKERFILE</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-dockerfile">FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+</code></pre></div>
+<ul>
+<li><code>FROM</code> chọn base image. Chọn tag có version cụ thể phù hợp repo; không dựa vào <code>latest</code> cho sản phẩm.</li>
+<li><code>WORKDIR</code> đặt thư mục mặc định bên trong image.</li>
+<li><code>COPY requirements.txt .</code> trước <code>COPY . .</code> giúp Docker tận dụng cache khi code đổi nhưng dependency chưa đổi.</li>
+<li><code>RUN</code> chạy trong <strong>build time</strong>; <code>CMD</code> chạy khi <strong>container start</strong>.</li>
+<li><code>EXPOSE</code> chỉ mô tả port app dự định lắng nghe, không publish ra host. <code>ports:</code>/<code>-p</code> mới map port.</li>
+<li><code>0.0.0.0</code> trong container cho phép nhận kết nối từ bên ngoài container; <code>127.0.0.1</code> chỉ loopback nội bộ.</li>
+</ul>
+<p><strong>Giải thích cache:</strong> Docker xây layer. Nếu một bước trước thay đổi, nhiều layer sau cần build lại. Vì thư viện ML rất nặng, tách bước cài requirements để đỡ mất thời gian.</p>
+<h3 id="5-3-image-khac-container-thuc-hanh-5-lenh">5.3 Image khác container: thực hành 5 lệnh</h3>
+<div class="code-box"><div class="code-toolbar"><span>BASH</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-bash">docker build -t ml-api:dev ./backend
+docker image ls
+docker run --rm -p 8000:8000 ml-api:dev
+docker ps
+docker logs &lt;container_id&gt;
+</code></pre></div>
+<p><code>-p 8000:8000</code> nghĩa là <code>host:container</code>; <code>--rm</code> dọn container sau khi dừng. Không chạy đồng thời hai service cùng chiếm <code>localhost:8000</code>. Khi container không lên, xem <code>docker ps -a</code> rồi <code>docker logs</code> thay vì đoán.</p>
+<h3 id="5-4-volume-bind-mount-va-du-lieu-ton-tai-sau-khi-restart">5.4 Volume, bind mount và dữ liệu tồn tại sau khi restart</h3>
+<div class="code-box"><div class="code-toolbar"><span>YAML</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-yaml">services:
+  api:
+    image: ml-api:dev
+    volumes:
+      - ml_data:/app/data
+volumes:
+  ml_data:
+</code></pre></div>
+<p>Volume <strong><code>ml_data</code></strong> lưu dữ liệu dù container bị tạo lại. Bind mount <code>./backend:/app</code> phù hợp phát triển để sửa file trên host thấy ngay, nhưng tránh mount đè source code production nếu không cần. <strong><code>docker compose down -v</code> sẽ xóa named volumes thuộc project</strong>: phải cảnh báo người dùng trước, vì có thể làm mất dataset/artifact.</p>
+<h3 id="5-5-docker-compose-khai-bao-he-thong">5.5 Docker Compose: khai báo hệ thống</h3>
+<div class="code-box"><div class="code-toolbar"><span>YAML</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-yaml">services:
+  api:
+    build: ./backend
+    environment:
+      APP_DATA_DIR: /app/data
+    volumes:
+      - ml_data:/app/data
+    expose:
+      - "8000"
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+volumes:
+  ml_data:
+</code></pre></div>
+<ul>
+<li><code>services</code>: tập container logic.</li>
+<li><code>build</code>: đường dẫn Dockerfile hoặc build context.</li>
+<li><code>expose</code>: port cho mạng Compose, <strong>không tự publish host</strong>.</li>
+<li><code>ports</code>: map từ host vào container.</li>
+<li><code>depends_on</code>: kiểm soát thứ tự khởi động cơ bản, <strong>không tự bảo đảm dịch vụ đã sẵn sàng</strong>; nếu cần thì thêm healthcheck + dependency condition.</li>
+<li>Tên service <code>api</code> có thể phân giải DNS <strong>bên trong mạng Compose</strong>, nên Nginx gọi <code>http://api:8000</code>.</li>
+</ul>
+<h3 id="5-6-nginx-vi-sao-can-o-frontend-production">5.6 Nginx: vì sao cần ở frontend production?</h3>
+<p>React/Vite được build ra <strong>HTML/CSS/JS tĩnh</strong>. Production nên dùng Nginx (hoặc static host), không dựa vào Vite dev server. Nginx có thể serve <code>/</code> từ <code>dist/</code>, chuyển <code>/api/*</code> đến FastAPI. Điều đó giúp browser gọi cùng origin và giảm CORS phức tạp.</p>
+<div class="code-box"><div class="code-toolbar"><span>NGINX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-nginx">server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location /api/ {
+    proxy_pass http://api:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
+</code></pre></div>
+<p><strong>Chú ý dấu <code>/</code>:</strong> Với <code>proxy_pass http://api:8000;</code> (không thêm path/trailing slash), <code>/api/experiments</code> được forward nguyên vẹn. Backend sample của tài liệu sẽ khai báo route bắt đầu bằng <code>/api</code> để tương thích.</p>
+<h3 id="5-7-multi-stage-build-frontend">5.7 Multi-stage build frontend</h3>
+<div class="code-box"><div class="code-toolbar"><span>DOCKERFILE</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-dockerfile">FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+</code></pre></div>
+<p>Stage 1 cài Node và build. Stage 2 <strong>chỉ chứa Nginx + static assets</strong>, nhẹ hơn và không cần Node để chạy React trong production. Nếu version template yêu cầu Node cao hơn 22.x, cập nhật base image tương ứng. <strong>Luôn có <code>package-lock.json</code> trước khi <code>npm ci</code></strong>.</p>
+<h3 id="5-8-dockerignore-quan-trong-khong-kem-gitignore">5.8 <code>.dockerignore</code> quan trọng không kém <code>.gitignore</code></h3>
+<div class="code-box"><div class="code-toolbar"><span>GITIGNORE</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-gitignore"># backend/.dockerignore
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.git/
+data/
+artifacts/
+
+# frontend/.dockerignore
+node_modules/
+dist/
+.env
+.git/
+</code></pre></div>
+<p>Nếu vô tình COPY cả dataset vài GB vào image, build sẽ rất chậm và image lớn. <strong>Dữ liệu người dùng không được bake vào image</strong>; lưu volume hoặc object storage. <strong>File <code>.env</code> có bí mật không commit và không COPY</strong>.</p>
+<h3 id="5-9-docker-desktop-tren-windows-hieu-wsl2-va-loi-thuong-gap">5.9 Docker Desktop trên Windows: hiểu WSL2 và lỗi thường gặp</h3>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell">wsl --status
+wsl --update
+wsl --shutdown
+# Mở Docker Desktop, đợi Engine chạy rồi:
+docker version
+docker compose version
+docker info
+</code></pre></div>
+<p><strong>Lỗi</strong> <code>open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified</code>: Docker Engine chưa sẵn sàng, Docker Desktop chưa mở, đang chọn sai engine, hoặc WSL2 chưa hoạt động đúng. Hãy kiểm tra Docker Desktop → Settings → WSL Integration, chạy <code>wsl --update</code>, restart app/Windows nếu cần. <strong>Đừng sửa code React khi lỗi thật là Docker Engine.</strong></p>
+<p><strong>Lỗi</strong> <code>port is already allocated</code>: port host đã bị chiếm; đổi <code>8080:80</code> thành <code>8081:80</code> hoặc dừng process. <strong>Lỗi</strong> <code>ModuleNotFoundError</code>: requirements thiếu package, đường dẫn <code>WORKDIR</code>/<code>PYTHONPATH</code> không đúng. <strong>Lỗi</strong> <code>exec format error</code>: sai architecture image/host. <strong>Lỗi</strong> build PyTorch lớn: xem Python/CUDA/CUDA wheel tương thích, RAM và dung lượng ổ.</p>
+<h3 id="5-10-gpu-cho-lstm-trong-container-chi-la-mo-rong">5.10 GPU cho LSTM trong container — chỉ là mở rộng</h3>
+<p>Để dùng NVIDIA GPU trong Docker, host cần driver/runtime hỗ trợ và Compose cần cấp GPU cho service. Docker image Python slim <strong>không tự có CUDA</strong>; PyTorch build trong image phải phù hợp. Bắt đầu với CPU để xác nhận workflow, sau đó mới cấu hình GPU. Không thêm <code>gpus: all</code> rồi mặc định rằng Windows nào cũng chạy được.</p>
+<h3 id="5-11-bao-mat-docker-can-nho">5.11 Bảo mật Docker cần nhớ</h3>
+<ul>
+<li>Không đẩy <code>.env</code>, API keys hoặc dataset người dùng vào image public.</li>
+<li>Nên dùng non-root user cho backend production; cập nhật base image và dependency định kỳ.</li>
+<li>Dùng image tag/lock dependencies đủ cụ thể để tái lập.</li>
+<li>Giới hạn upload, RAM/CPU, thời gian job; tránh một user chiếm hết tài nguyên.</li>
+<li>Không mount <code>/var/run/docker.sock</code> vào ứng dụng web.</li>
+<li>Không mở port database/worker ra Internet khi không cần.</li>
+</ul>
+<p><strong>Bài thực hành Docker:</strong> Tạo Nginx container đơn giản, publish <code>8080:80</code>, sửa HTML, build lại; giải thích vì sao dữ liệu trong image khác dữ liệu trong named volume; chạy <code>docker compose config</code> để kiểm tra file YAML.</p>
+<h2 id="6-python-web-backend-fastapi-va-pydantic">6. Python web backend: FastAPI và Pydantic</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="6-python-web-backend-fastapi-va-pydantic" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="6-1-python-fastapi-lam-gi-khong-lam-gi">6.1 Python FastAPI làm gì, không làm gì?</h3>
+<p>FastAPI nhận HTTP, kiểm tra request, điều phối job, trả JSON và tài liệu OpenAPI. <strong>FastAPI không phải thuật toán ML, không phải database và không phải job queue bền vững.</strong> Các model phải nằm trong service/module Python độc lập (<code>ml/</code>), để gọi từ unit test mà không cần HTTP.</p>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class TrainRequest(BaseModel):
+    model_name: str
+    epochs: int = Field(default=50, ge=1, le=1000)
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+@app.post("/api/demo")
+def demo(config: TrainRequest):
+    return {"accepted": True, "epochs": config.epochs}
+</code></pre></div>
+<p><code>Field(ge=1, le=1000)</code> là kiểm tra runtime; sai trả HTTP 422. API docs mặc định ở <code>/docs</code> giúp test request trước khi có React.</p>
+<h3 id="6-2-upload-file-an-toan">6.2 Upload file an toàn</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">from fastapi import UploadFile, File
+
+@app.post("/api/upload-demo")
+async def upload_demo(file: UploadFile = File(...)):
+    if not (file.filename or "").lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Chỉ nhận CSV")
+    return {"name": file.filename, "content_type": file.content_type}
+</code></pre></div>
+<p>Cài <code>python-multipart</code> để nhận file. <strong>Không tin duy nhất đuôi file hoặc MIME</strong>; cần kiểm tra nội dung thực, giới hạn kích thước, encoding, row/column count, bảo vệ <code>path traversal</code> bằng server-generated filename/UUID, và chặn CSV quá lớn. <strong>Không cho upload Python script rồi execute.</strong></p>
+<h3 id="6-3-schema-validation-loi-nghiep-vu-va-response-model">6.3 Schema validation, lỗi nghiệp vụ và response model</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">from typing import Literal
+from pydantic import BaseModel, Field, model_validator
+
+class OptimizationConfig(BaseModel):
+    enabled: bool = False
+    algorithm: Literal["random", "grid", "optuna"] | None = None
+    n_trials: int | None = Field(default=None, ge=1, le=200)
+
+    @model_validator(mode="after")
+    def validate_enabled(self):
+        if self.enabled and (self.algorithm is None or self.n_trials is None):
+            raise ValueError("Optimizer bật thì cần algorithm và n_trials")
+        return self
+</code></pre></div>
+<p>Dùng <code>HTTPException(400/404/409/422)</code> cho các lỗi dự đoán được; lưu traceback ở log server, không trả cả traceback cho browser. <strong>TypeScript schema và Pydantic schema phải khớp nhau</strong>, nên có test hợp đồng API (contract test).</p>
+<h3 id="6-4-tac-vu-huan-luyen-lau-tai-sao-khong-nen-chan-request">6.4 Tác vụ huấn luyện lâu: tại sao không nên chặn request?</h3>
+<p>LSTM train có thể mất vài phút hoặc lâu hơn; một HTTP request đồng bộ dễ timeout. Pattern tốt: <code>POST /experiments</code> trả <strong>202 + job ID</strong>, worker tiến hành train, frontend polling <code>GET /experiments/{id}</code> hoặc dùng SSE/WebSocket. Với MVP, dùng worker thread/process <strong>nội bộ một instance</strong> để hiểu luồng; chạy nhiều replicas sẽ làm store trong RAM không nhất quán. Khi thành sản phẩm phải chuyển sang <strong>Redis + Celery/RQ hoặc hàng đợi chuyên dụng</strong>, database lưu trạng thái.</p>
+<p><code>FastAPI BackgroundTasks</code> thuận tiện cho việc nhẹ sau response; với ML nặng và cần bền vững, nên dùng hệ thống worker ngoài tiến trình web.</p>
+<h3 id="6-5-4-nhom-kiem-thu-backend">6.5 4 nhóm kiểm thử backend</h3>
+<ol>
+<li><strong>Unit:</strong> <code>validate_dataset</code>, <code>split_data</code>, <code>train_model</code>, <code>optimize</code> không dùng HTTP.</li>
+<li><strong>API:</strong> TestClient gọi POST/GET, assert status, schema và thông báo lỗi.</li>
+<li><strong>Integration:</strong> upload CSV rồi train baseline; test dữ liệu nhỏ để chạy nhanh.</li>
+<li><strong>E2E:</strong> browser đi qua wizard và xem status/metrics cuối.</li>
+</ol>
+<p><strong>Bài thực hành:</strong> Tạo FastAPI chỉ có <code>/api/health</code> + <code>/api/demo</code>, chạy <code>uvicorn app.main:app --reload</code>, mở <code>/docs</code>, thử <code>epochs=0</code>, giải thích vì sao nhận 422.</p>
+<hr/>
+<h1 id="phan-b-thiet-ke-ml-studio-ung-tu-goc">PHẦN B — THIẾT KẾ ML STUDIO ĐÚNG TỪ GỐC</h1>
+<h2 id="7-xac-inh-yeu-cau-pham-vi-va-ieu-kien-nghiem-thu">7. Xác định yêu cầu, phạm vi và điều kiện nghiệm thu</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="7-xac-inh-yeu-cau-pham-vi-va-ieu-kien-nghiem-thu" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="7-1-user-stories-phai-kiem-tra-uoc">7.1 User stories phải kiểm tra được</h3>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>User story</th>
+<th>Điều kiện hoàn thành</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US01</td>
+<td>Tôi tải CSV lên</td>
+<td>Server tạo dataset ID, preview, schema, kiểm tra lỗi</td>
+</tr>
+<tr>
+<td>US02</td>
+<td>Tôi chọn input/target</td>
+<td>Target thuộc schema; feature list hợp lệ, không trùng target</td>
+</tr>
+<tr>
+<td>US03</td>
+<td>Tôi chọn task</td>
+<td>Chỉ hiển thị model tương thích với task</td>
+</tr>
+<tr>
+<td>US04</td>
+<td>Tôi đổi hyperparameters</td>
+<td>Giá trị hợp lệ, giữ lại khi chuyển bước, gửi đúng JSON</td>
+</tr>
+<tr>
+<td>US05</td>
+<td>Tôi tắt optimization</td>
+<td>Huấn luyện đúng cấu hình đã chọn; <code>n_trials</code> không được chạy</td>
+</tr>
+<tr>
+<td>US06</td>
+<td>Tôi bật optimization</td>
+<td>Có thuật toán, search space, budget; chọn best config bằng validation</td>
+</tr>
+<tr>
+<td>US07</td>
+<td>Tôi theo dõi run</td>
+<td>Có job ID, queued/running/completed/failed, progress/error</td>
+</tr>
+<tr>
+<td>US08</td>
+<td>Tôi đánh giá</td>
+<td>Có train/val/test đúng, metrics đúng task, seed và artifacts</td>
+</tr>
+<tr>
+<td>US09</td>
+<td>Tôi dùng lại thí nghiệm</td>
+<td>Lưu config + dataset fingerprint + model version + result</td>
+</tr>
+<tr>
+<td>US10</td>
+<td>Tôi đóng gói</td>
+<td>Chạy lại trên máy khác bằng <code>docker compose up --build</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nonfunctional requirements:</strong> có limit file size/rows, không mất dữ liệu sau restart, API có lỗi rõ ràng, giao diện responsive, có log, không leak test, reproducibility, license/dependencies đủ rõ.</p>
+<h3 id="7-2-quyet-inh-pham-vi-mvp-hop-ly">7.2 Quyết định phạm vi MVP hợp lý</h3>
+<p><strong>Đề xuất:</strong> MVP1 hỗ trợ <strong>CSV numeric tabular regression + LinearRegression / RandomForestRegressor</strong>, tùy chọn <strong>Random Search</strong>. Sau đó MVP2 mới đưa <strong>LSTM time-series</strong> từ repo cũ vào vì chuẩn bị sequence, chronological split và scaling phức tạp hơn. Nếu repo thật vốn là time-series, có thể đảo thứ tự hai task, nhưng <strong>chỉ phát triển một task trọn vẹn trước khi mở rộng</strong>.</p>
+<h3 id="7-3-phan-biet-dataset-model-experiment-job-artifact">7.3 Phân biệt dataset / model / experiment / job / artifact</h3>
+<table>
+<thead>
+<tr>
+<th>Thực thể</th>
+<th>Ý nghĩa</th>
+<th>Trường thiết yếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dataset</td>
+<td>File + metadata</td>
+<td>id, name, stored_path, sha256, schema, created_at</td>
+</tr>
+<tr>
+<td>ModelDefinition</td>
+<td>Loại model hỗ trợ</td>
+<td>name, task_types, parameter_schema</td>
+</tr>
+<tr>
+<td>Experiment</td>
+<td>Config + dữ liệu + version</td>
+<td>id, dataset_id, task, split, config_json, status</td>
+</tr>
+<tr>
+<td>Job</td>
+<td>Một lần thực thi</td>
+<td>id, experiment_id, started_at, progress, logs</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>Kết quả của run</td>
+<td>metrics.json, model file, plots, preprocessing metadata</td>
+</tr>
+</tbody>
+</table>
+<p>Một <strong>experiment</strong> có thể có nhiều lần chạy nếu muốn so sánh seeds; phiên bản MVP có thể đơn giản hóa một experiment = một job. Không dùng filename làm ID duy nhất vì file cùng tên có thể chứa dữ liệu khác.</p>
+<h2 id="8-kien-truc-code-va-cach-refactor-repo-python-hien-tai">8. Kiến trúc code và cách refactor repo Python hiện tại</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="8-kien-truc-code-va-cach-refactor-repo-python-hien-tai" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="8-1-kien-truc-lop-ro-rang">8.1 Kiến trúc lớp rõ ràng</h3>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">Presentation layer        React/TypeScript screens + components
+             |
+Transport layer           FastAPI endpoints + Pydantic DTOs
+             |
+Application layer         ExperimentService + JobCoordinator
+             |
+Domain/ML layer           DatasetValidator / ModelRegistry /
+                          Trainer / Optimizer / Evaluator
+             |
+Infrastructure layer      FileStore / SQLite / Queue / Docker
+</code></pre></div>
+<p><strong>Quy tắc phụ thuộc:</strong> React không biết code model; ML engine không biết HTTP status; API không tự viết vòng for epochs; optimizer không tự đọc CSV theo đường dẫn hard-code. Điều này giúp đổi dữ liệu/mô hình mà không sửa cả hệ thống.</p>
+<h3 id="8-2-cau-truc-thu-muc-muc-tieu">8.2 Cấu trúc thư mục mục tiêu</h3>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">ml-studio/
+├── frontend/
+│   ├── src/
+│   │   ├── api/client.ts
+│   │   ├── types/experiment.ts
+│   │   ├── components/{DatasetUploader,ModelForm,ResultPanel}.tsx
+│   │   ├── pages/{NewExperiment,ExperimentDetail}.tsx
+│   │   ├── hooks/useExperiment.ts
+│   │   ├── App.tsx
+│   │   └── index.css
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── nginx.conf
+│   └── Dockerfile
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── schemas.py
+│   │   ├── storage.py
+│   │   ├── jobs.py
+│   │   └── ml/
+│   │       ├── datasets.py
+│   │       ├── registry.py
+│   │       ├── training.py
+│   │       ├── optimization.py
+│   │       ├── evaluation.py
+│   │       └── adapters/
+│   │           ├── sklearn_regression.py
+│   │           └── lstm_forecaster.py
+│   ├── requirements.txt
+│   ├── tests/
+│   ├── Dockerfile
+│   └── .dockerignore
+├── data/                  # runtime (bị gitignore)
+├── compose.yaml
+├── .gitignore
+└── README.md
+</code></pre></div>
+<p><strong>Quy tắc refactor theo thứ tự:</strong></p>
+<ol>
+<li>Tìm toàn bộ đường dẫn <code>data.csv</code>, <code>input.csv</code>, tên cột cố định, <code>global</code> biến, <code>print()</code> như output, random seed đặt rải rác.</li>
+<li>Đổi <code>load_data()</code> thành <code>load_data(path, config)</code>; không còn lấy file từ global hardcode.</li>
+<li>Đổi <code>train()</code> thành <code>train(train_data, val_data, model_params, seed)</code> trả <code>model</code>, <code>history</code>, metadata; không tự đọc file.</li>
+<li>Đổi <code>optimize()</code> thành <code>optimize(train_data, val_data, search_space, budget, seed, objective)</code>; không nhìn test set.</li>
+<li>Đổi <code>evaluate()</code> thành <code>evaluate(model, test_data, metrics)</code>; không huấn luyện lại.</li>
+<li>Tạo <code>run_experiment(config, dataset_ref)</code> điều phối. Viết unit tests cho engine <strong>trước khi nối API</strong>.</li>
+<li>Giữ thuật toán gốc (LSTM, optimization) trong adapters; không copy code model vào FastAPI route.</li>
+</ol>
+<h3 id="8-3-api-contract-e-xuat">8.3 API contract đề xuất</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Request/Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/health</code></td>
+<td><code>{ "ok": true }</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/datasets</code></td>
+<td>multipart file → dataset metadata</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/datasets/{id}</code></td>
+<td>dataset preview/schema</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/models?task=...</code></td>
+<td>model catalog + param schema</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/experiments</code></td>
+<td>config JSON → 202 <code>{ experiment_id, status }</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/experiments/{id}</code></td>
+<td>status, progress, metrics hoặc error</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/experiments/{id}/artifacts</code></td>
+<td>danh sách file kết quả</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/experiments/{id}/cancel</code></td>
+<td>yêu cầu hủy (giai đoạn sau)</td>
+</tr>
+</tbody>
+</table>
+<p>Lỗi dự kiến trả JSON có <code>detail</code>, <code>code</code> nếu tự thiết kế, và không lộ stack trace. Frontend không nên tự tạo ID job bằng timestamp; backend phát hành ID.</p>
+<h3 id="8-4-mot-cau-hinh-hoan-chinh-versioned-va-co-kha-nang-tai-lap">8.4 Một cấu hình hoàn chỉnh, versioned và có khả năng tái lập</h3>
+<div class="code-box"><div class="code-toolbar"><span>JSON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-json">{
+  "config_version": 1,
+  "dataset_id": "d_123",
+  "task_type": "time_series_forecasting",
+  "data": {
+    "time_column": "date",
+    "target_column": "sales",
+    "feature_columns": ["temperature", "promotion"],
+    "lookback": 30,
+    "horizon": 1,
+    "missing_strategy": "forward_fill",
+    "split": {"type": "chronological", "train": 0.7, "val": 0.15, "test": 0.15}
+  },
+  "model": {
+    "name": "lstm",
+    "params": {"hidden_size": 64, "num_layers": 2, "dropout": 0.1,
+               "learning_rate": 0.001, "epochs": 50, "batch_size": 32}
+  },
+  "optimization": {
+    "enabled": true,
+    "algorithm": "optuna",
+    "n_trials": 20,
+    "objective_metric": "val_mae",
+    "search_space": {
+      "hidden_size": {"choices": [32, 64, 128]},
+      "learning_rate": {"min": 0.0001, "max": 0.01, "log": true}
+    }
+  },
+  "seed": 42
+}
+</code></pre></div>
+<p>Đây là <strong>schema mục tiêu cho LSTM</strong>, không phải payload của code MVP sklearn ở Phần C. Mỗi loại task có cấu hình riêng; schema UI phải đồng bộ với backend. <code>val_mae</code> được dùng chọn best hyperparameters, <strong>test set chỉ dùng đánh giá cuối</strong>. <code>config_version</code> giúp về sau migration khi schema thay đổi.</p>
+<h2 id="9-data-pipeline-ong-phan-kho-nhat-khi-bo-dataset-co-inh">9. Data Pipeline động: phần khó nhất khi bỏ dataset cố định</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="9-data-pipeline-ong-phan-kho-nhat-khi-bo-dataset-co-inh" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="9-1-khong-nen-bat-au-tu-pd-read-csv-roi-train-ngay">9.1 Không nên bắt đầu từ <code>pd.read_csv</code> rồi train ngay</h3>
+<p>Chuỗi xử lý an toàn:</p>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">File → kiểm size/extension/content → parse → profile
+     → người dùng gán role cho columns → validate schema
+     → split train/val/test → FIT preprocessing chỉ trên train
+     → transform val/test → chuẩn bị input cho model
+</code></pre></div>
+<p><strong>Profile dataset:</strong> số hàng/cột, dtype, missing percentage, duplicate count, unique count, min/max, time gaps, nhãn/target distribution. UI nên preview 10–20 dòng thay vì trả toàn bộ dataframe qua JSON.</p>
+<h3 id="9-2-phan-biet-hai-kieu-task">9.2 Phân biệt hai kiểu task</h3>
+<table>
+<thead>
+<tr>
+<th>Điều kiện</th>
+<th>Tabular regression</th>
+<th>Time-series forecasting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X</td>
+<td>Nhiều cột numerical/categorical</td>
+<td>Cửa sổ liên tiếp theo thời gian</td>
+</tr>
+<tr>
+<td>y</td>
+<td>Cột số</td>
+<td>Giá trị ở thời điểm tương lai</td>
+</tr>
+<tr>
+<td>Split</td>
+<td>Random/stratified nếu phù hợp</td>
+<td>Theo thời gian, không shuffle</td>
+</tr>
+<tr>
+<td>Scaler</td>
+<td>Fit train rồi transform test</td>
+<td>Fit train rồi transform phần sau</td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td>MAE, RMSE, R²</td>
+<td>MAE, RMSE, sMAPE (thận trọng với 0)</td>
+</tr>
+<tr>
+<td>Models</td>
+<td>Linear/RF/XGBoost</td>
+<td>Naive baseline, RNN/LSTM/GRU</td>
+</tr>
+<tr>
+<td>Rủi ro đặc biệt</td>
+<td>Leakage từ feature target</td>
+<td>Future leakage, horizon/lookback sai</td>
+</tr>
+</tbody>
+</table>
+<h3 id="9-3-data-leakage-bang-vi-du-rat-cu-the">9.3 Data leakage bằng ví dụ rất cụ thể</h3>
+<p>Giả sử có doanh số ngày 1→100. Nếu chuẩn hóa <strong>toàn bộ 100 ngày</strong> rồi chia train ngày 1→70, val 71→85, test 86→100, scaler đã “nhìn” giá trị tương lai 86→100. Đây là <strong>data leakage</strong>. Cách đúng: split theo thời gian trước, <code>.fit()</code> scaler trên train, <code>.transform()</code> phần còn lại. Đối với time-series window, mỗi mẫu dự báo tại ngày <code>t+1</code> chỉ được dùng thông tin tại hoặc trước <code>t</code>, và các split phải được thiết kế để không vô tình lộ target tương lai.</p>
+<h3 id="9-4-cac-chinh-sach-thieu-du-lieu-phai-tuy-task">9.4 Các chính sách thiếu dữ liệu phải tùy task</h3>
+<ul>
+<li><strong>Tabular numeric:</strong> median imputation (fit trên train); với categorical có thể impute most-frequent và one-hot encode.</li>
+<li><strong>Time-series:</strong> forward fill có thể hợp lý nếu theo thời gian và nghiệp vụ cho phép; <strong>không bfill từ tương lai vào train</strong>, không tự động xóa hàng mất timestamp mà không báo.</li>
+<li>Cần hiển thị số dòng sau làm sạch, lý do drop, số NA đã sửa, cảnh báo cột hằng, cột gần như duy nhất.</li>
+</ul>
+<h3 id="9-5-tao-sequence-cho-lstm-lookback-horizon">9.5 Tạo sequence cho LSTM (lookback, horizon)</h3>
+<p>Giả sử <code>lookback=3</code>, <code>horizon=1</code>, chuỗi <code>[10,12,9,15,18]</code>:</p>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">X[0] = [10, 12, 9]  → y[0] = 15
+X[1] = [12, 9, 15]  → y[1] = 18
+</code></pre></div>
+<p>Với nhiều features: <code>X.shape = (samples, lookback, input_size)</code>, <code>y.shape</code> tùy kiểu dự báo (ví dụ <code>(samples, 1)</code>). Trong PyTorch nếu <code>batch_first=True</code>, LSTM nhận <code>(batch, seq_len, features)</code>. Viết unit test assert shape và assert giá trị đầu/cuối của X/y; lỗi lệch 1 ngày rất khó phát hiện bằng metric.</p>
+<h3 id="9-6-data-validation-checklist">9.6 Data validation checklist</h3>
+<ul>
+<li>Dataset có ít nhất số hàng cần thiết cho split, lookback + horizon, tối thiểu một target hợp lệ.</li>
+<li>Tên cột không trùng; target là numeric khi regression, time column parse được khi forecast.</li>
+<li>Dữ liệu có ngày trùng / thứ tự sai / timezone không rõ → xử lý hoặc báo lỗi.</li>
+<li>File có encoding và delimiter khác → báo và cho chọn hoặc hỗ trợ sniffing có giới hạn.</li>
+<li>CSV injection khi xuất lại CSV cho spreadsheet → escape formula-leading cells nếu cần.</li>
+<li>Giới hạn số file/user, tổng dung lượng, số cột, số dòng.</li>
+<li>Dataset bất kỳ phải được ánh xạ sang một <strong>data contract</strong> đã biết; reject có lý do nếu không phù hợp.</li>
+</ul>
+<p><strong>Bài thực hành:</strong> Tạo hai CSV số có tên cột khác nhau, upload và chạy cùng baseline mà <strong>không sửa một dòng Python nào</strong>. Tạo CSV không có target và CSV chỉ chứa text; API phải trả lỗi có thể giải thích.</p>
+<h2 id="10-model-registry-hyperparameters-va-tuong-thich-task">10. Model Registry, hyperparameters và tương thích task</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="10-model-registry-hyperparameters-va-tuong-thich-task" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="10-1-vi-sao-can-registry">10.1 Vì sao cần Registry?</h3>
+<p>Nếu frontend hard-code danh sách model và backend có danh sách riêng, thêm model mới sẽ phải sửa hai nơi. Registry khai báo model, task hỗ trợ, parameter schema, default và search space. API <code>GET /api/models</code> trả metadata để React render form theo schema.</p>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">MODEL_CATALOG = {
+    "linear_regression": {
+        "tasks": ["tabular_regression"],
+        "description": "Baseline dễ giải thích",
+        "params": {},
+        "supports_optimization": False,
+    },
+    "random_forest": {
+        "tasks": ["tabular_regression"],
+        "params": {
+            "n_estimators": {"type": "int", "min": 10, "max": 500, "default": 100},
+            "max_depth": {"type": "int", "min": 1, "max": 50, "default": 10},
+        },
+        "supports_optimization": True,
+    },
+    "lstm": {
+        "tasks": ["time_series_forecasting"],
+        "params": {
+            "hidden_size": {"type": "int", "min": 8, "max": 512, "default": 64},
+            "epochs": {"type": "int", "min": 1, "max": 500, "default": 50},
+            "learning_rate": {"type": "float", "min": 1e-5, "max": 0.1, "default": 0.001}
+        },
+        "supports_optimization": True,
+    }
+}
+</code></pre></div>
+<p>Đây là <strong>thiết kế registry</strong>, không phải danh sách thư viện chắc chắn có trong repo hiện tại. Bất kỳ model nào đưa vào UI phải có adapter train/evaluate và test thực sự.</p>
+<h3 id="10-2-hyperparameters-khac-learned-parameters">10.2 Hyperparameters khác learned parameters</h3>
+<p><strong>Learned parameters</strong> (weights/biases của LSTM, coefficients hồi quy) học từ dữ liệu bằng tối ưu loss. <strong>Hyperparameters</strong> (learning rate, hidden size, batch size, number of trees) do người dùng hoặc optimizer lựa chọn, ảnh hưởng kiến trúc/quy trình train. UI không nên cho người dùng sửa từng weight mà gọi đó là hyperparameter.</p>
+<h3 id="10-3-cac-tham-so-lstm-quan-trong">10.3 Các tham số LSTM quan trọng</h3>
+<table>
+<thead>
+<tr>
+<th>Tham số</th>
+<th>Hiểu theo trực giác</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lookback</code></td>
+<td>Dùng bao nhiêu bước quá khứ</td>
+<td>Quá ngắn bỏ lỡ pattern, quá dài tốn RAM</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td>Dự báo xa bao nhiêu bước</td>
+<td>Xa hơn thường khó hơn</td>
+</tr>
+<tr>
+<td><code>hidden_size</code></td>
+<td>Độ rộng trạng thái ẩn</td>
+<td>Lớn hơn nhiều capacity nhưng dễ overfit</td>
+</tr>
+<tr>
+<td><code>num_layers</code></td>
+<td>Số lớp LSTM xếp chồng</td>
+<td>Học sâu hơn, khó train hơn</td>
+</tr>
+<tr>
+<td><code>dropout</code></td>
+<td>Regularization</td>
+<td>Chỉ áp dụng đúng theo cách model implement</td>
+</tr>
+<tr>
+<td><code>learning_rate</code></td>
+<td>Bước cập nhật weights</td>
+<td>Lớn dễ mất ổn định, nhỏ chậm</td>
+</tr>
+<tr>
+<td><code>epochs</code></td>
+<td>Số vòng học tối đa</td>
+<td>Quá nhiều có thể overfit</td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td>Số mẫu mỗi batch</td>
+<td>Trade-off RAM/stability/speed</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>Nguồn ngẫu nhiên</td>
+<td>Hỗ trợ tái lập, không bảo đảm bitwise ở mọi GPU</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quan hệ nghiệp vụ:</strong> <code>lookback</code>, <code>horizon</code> thuộc cấu hình <strong>data/windowing</strong>; <code>hidden_size</code>, <code>num_layers</code>, <code>lr</code>, <code>epochs</code> thuộc <strong>model/training</strong>. Một số optimizer có thể điều chỉnh cả lookback, nhưng khi đó cần xây lại training windows trong <strong>mỗi trial</strong> theo cách nhất quán và không leak dữ liệu.</p>
+<h2 id="11-optional-optimization-thiet-ke-sao-cho-bat-tat-eu-ung">11. Optional Optimization: thiết kế sao cho bật/tắt đều đúng</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="11-optional-optimization-thiet-ke-sao-cho-bat-tat-eu-ung" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="11-1-hai-luong-chay-phai-tach-ro-rang">11.1 Hai luồng chạy phải tách rõ ràng</h3>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">                   Experiment Config
+                         |
+                  validate config
+                         |
+              Optimization enabled?
+                 /             \
+               NO               YES
+                |                 |
+       Build fixed model       Search space / trial budget
+                |                 |
+         Train on train      Trial 1...N (train + validation)
+                |                 |
+       Validate metrics      Select best using VAL ONLY
+                |                 |
+                \--------+--------/
+                         |
+          (Optional) refit best config on train+val
+                         |
+                Evaluate ONCE on TEST
+                         |
+             Save metrics + artifacts
+</code></pre></div>
+<p><strong>Tắt optimization</strong>: dùng đúng hyperparameters user nhập, không được bí mật chạy GridSearch. <strong>Bật</strong>: <code>n_trials</code> hữu hạn, optimize validation metric; logging từng trial, lưu best params; cùng test policy cho hai phương án.</p>
+<h3 id="11-2-random-search-grid-search-bayesian-optimization">11.2 Random Search, Grid Search, Bayesian Optimization</h3>
+<ul>
+<li><strong>Grid Search</strong>: duyệt tích Descartes các giá trị. Ví dụ 3 learning rates × 4 hidden sizes × 2 batch sizes = <strong>24 trials</strong>; dễ hiểu nhưng chi phí tăng theo số chiều.</li>
+<li><strong>Random Search</strong>: rút ngẫu nhiên các cấu hình từ phân phối giới hạn, phù hợp khi có nhiều chiều, budget cố định.</li>
+<li><strong>Bayesian/Optuna sampling</strong>: dùng kết quả những trial trước để đề xuất tham số mới; không bảo đảm luôn tốt nhất nhưng thường tiết kiệm trial hơn tìm mù. Optuna có pruning/callback; triển khai phải xử lý seed và persistence.</li>
+</ul>
+<h3 id="11-3-objective-phai-ong-bo-voi-task">11.3 Objective phải đồng bộ với task</h3>
+<p>Trong regression/forecasting: tối ưu <code>val_MAE</code> hoặc <code>val_RMSE</code> theo chiều <strong>minimize</strong>. Không lấy <code>test_MAE</code> làm objective. Với classification, có thể chọn F1/AUC đúng theo bài toán và class imbalance. Nếu cùng lúc muốn giảm thời gian train lẫn lỗi dự báo, đó là <strong>multi-objective</strong> riêng, không âm thầm cộng hai metric khác thang đo.</p>
+<h3 id="11-4-lam-sao-so-sanh-co-khong-optimization-cong-bang">11.4 Làm sao so sánh có/không optimization công bằng?</h3>
+<p>Giữ nguyên dataset, preprocessing, split, seed policy, tập test, máy chạy và metric. Với tuning, báo thêm <strong>time cost, n_trials, best validation score</strong>. Cẩn trọng: có optimization tốt hơn trên validation nhưng chưa chắc tốt hơn trên test; phải trình bày cả hai. Mỗi trial không được tái sử dụng trạng thái weight của trial trước trừ khi phương pháp được thiết kế như vậy.</p>
+<h3 id="11-5-khi-nao-khong-nen-cho-optimize">11.5 Khi nào không nên cho optimize?</h3>
+<ul>
+<li>Dataset quá ít hoặc split không hợp lệ.</li>
+<li>Model không có không gian tìm kiếm hợp lệ (ví dụ baseline LinearRegression không hyperparameter đáng tune theo cấu hình MVP).</li>
+<li>User đặt budget quá cao so với quota.</li>
+<li>Chưa có validation set.</li>
+<li>Task chưa được hỗ trợ bởi optimizer adapter.</li>
+</ul>
+<h2 id="12-ket-qua-anh-gia-tai-lap-va-quan-tri-thi-nghiem">12. Kết quả, đánh giá, tái lập và quản trị thí nghiệm</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="12-ket-qua-anh-gia-tai-lap-va-quan-tri-thi-nghiem" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="12-1-metrics-phai-co-nghia">12.1 Metrics phải có nghĩa</h3>
+<p>MAE = trung bình <code>|y - ŷ|</code>, cùng đơn vị target. RMSE = căn của trung bình bình phương lỗi, nhạy với sai số lớn. R² so với dự đoán bằng trung bình trên tập đánh giá; giá trị <strong>có thể âm</strong>. Không dùng “accuracy” cho hồi quy. Forecast nên báo thêm đường <code>actual vs predicted</code> theo timeline và naive baseline (ví dụ dự báo bằng giá trị cuối cùng).</p>
+<h3 id="12-2-moi-ket-qua-can-luu-toi-thieu">12.2 Mỗi kết quả cần lưu tối thiểu</h3>
+<div class="code-box"><div class="code-toolbar"><span>JSON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-json">{
+  "experiment_id": "exp_456",
+  "status": "completed",
+  "dataset_sha256": "...",
+  "task": "tabular_regression",
+  "model": "random_forest",
+  "optimization_enabled": true,
+  "best_params": {"n_estimators": 200, "max_depth": 12},
+  "metrics": {"mae": 4.5, "rmse": 6.1, "r2": 0.82},
+  "seed": 42,
+  "artifacts": ["config.json", "metrics.json", "model.joblib"]
+}
+</code></pre></div>
+<p>Ghi thêm dependency/version, git commit, train/val/test indices/fingerprint, timestamp, duration, warnings. <strong>Không chỉ lưu ảnh chart</strong>: lưu JSON/CSV gốc để tái phân tích. Nếu model lưu bằng pickle/joblib, <strong>không load từ file không tin cậy</strong> vì định dạng có thể chạy code khi giải tuần tự.</p>
+<h3 id="12-3-ui-ket-qua-toi-thieu">12.3 UI kết quả tối thiểu</h3>
+<p>Trang kết quả có summary config, tab <code>Metrics</code>, <code>Training History</code>, <code>Trial History</code> (nếu bật optimizer), <code>Predictions</code>, <code>Artifacts</code>, <code>Logs</code>. Trạng thái job <code>queued → running → completed/failed</code>; progress cần thực sự phản ánh bước hoặc epoch/trial, không dùng thanh giả chạy tới 99%.</p>
+<hr/>
+<h1 id="phan-c-cam-tay-chi-viec-xay-mvp-chay-uoc">PHẦN C — CẦM TAY CHỈ VIỆC XÂY MVP CHẠY ĐƯỢC</h1>
+<h2 id="13-moc-1-chuan-bi-monorepo-va-chay-hai-he-thong-oc-lap">13. Mốc 1: chuẩn bị monorepo và chạy hai hệ thống độc lập</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="13-moc-1-chuan-bi-monorepo-va-chay-hai-he-thong-oc-lap" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="13-1-tao-thu-muc">13.1 Tạo thư mục</h3>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell">mkdir ml-studio
+cd ml-studio
+mkdir backend
+mkdir backend\app
+mkdir backend\app\ml
+mkdir backend\tests
+npm create vite@latest frontend -- --template react-ts
+cd frontend
+npm install
+cd ..
+</code></pre></div>
+<p>Trong PowerShell, dùng <code>mkdir backend\app</code> nếu chưa có thư mục cha tùy tình huống; hoặc tạo từ VS Code Explorer. <strong>Những block ở các chương sau là nội dung cho file tương ứng</strong>, không dán chung vào một file. <code>backend/app/__init__.py</code> và <code>backend/app/ml/__init__.py</code> tạo file trống để package imports nhất quán.</p>
+<h3 id="13-2-tao-python-venv-va-dependency">13.2 Tạo Python venv và dependency</h3>
+<p>Tạo file <code>backend/requirements.txt</code>:</p>
+<div class="code-box"><div class="code-toolbar"><span>TXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-txt">fastapi&gt;=0.115,&lt;1
+uvicorn[standard]&gt;=0.30,&lt;1
+python-multipart&gt;=0.0.12,&lt;1
+pydantic&gt;=2,&lt;3
+pandas&gt;=2.2,&lt;3
+numpy&gt;=1.26,&lt;3
+scikit-learn&gt;=1.5,&lt;2
+joblib&gt;=1.4,&lt;2
+pytest&gt;=8,&lt;10
+httpx&gt;=0.27,&lt;1
+</code></pre></div>
+<p>Các khoảng version trên là <strong>mẫu cho MVP</strong>, không phải lockfile dùng production. Khi chạy ổn cần pin/lock version để tái lập; nếu tích hợp LSTM/PyTorch từ repo thì thêm dependency đúng CPU/CUDA platform.</p>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell">cd backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+cd ..
+</code></pre></div>
+<p><strong>Cách kiểm tra:</strong> <code>python -c "import fastapi, pandas, sklearn; print('OK')"</code>. Nếu PowerShell từ chối activate, có thể dùng đường dẫn <code>.venv\Scripts\python.exe</code> thay vì thay chính sách bảo mật hệ thống.</p>
+<h2 id="14-moc-2-xay-backend-toi-gian-nhung-ung-luong">14. Mốc 2: xây backend tối giản nhưng đúng luồng</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="14-moc-2-xay-backend-toi-gian-nhung-ung-luong" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="14-1-file-backend-app-ml-engine-py-train-validation-optional-search">14.1 File <code>backend/app/ml/engine.py</code>: train + validation + optional search</h3>
+<p>Code này <strong>chạy hồi quy với CSV numeric</strong>, hỗ trợ <code>linear_regression</code>, <code>random_forest</code>, và tùy chọn Random Search cho RandomForest. Đây là adapter mẫu để đảm bảo vertical slice hoạt động; LSTM repo gốc sẽ được thêm ở Chương 18.</p>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python"># backend/app/ml/engine.py
+from pathlib import Path
+from typing import Callable
+import json
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split, ParameterSampler
+from sklearn.pipeline import Pipeline
+
+
+def build_model(name: str, params: dict, seed: int) -&gt; Pipeline:
+    if name == "linear_regression":
+        model = LinearRegression()
+    elif name == "random_forest":
+        model = RandomForestRegressor(
+            n_estimators=int(params.get("n_estimators", 100)),
+            max_depth=(int(params["max_depth"])
+                       if params.get("max_depth") is not None else None),
+            random_state=seed,
+            n_jobs=1,
+        )
+    else:
+        raise ValueError(f"Model not supported: {name}")
+    return Pipeline([("imputer", SimpleImputer(strategy="median")),
+                     ("model", model)])
+
+
+def train_experiment(config: dict, dataset_path: Path,
+                     output_dir: Path, progress: Callable[[float], None]) -&gt; dict:
+    df = pd.read_csv(dataset_path)
+    target = config["target_column"]
+    features = config["feature_columns"]
+    if target not in df or any(c not in df for c in features):
+        raise ValueError("Target/features không tồn tại trong CSV")
+    if target in features or len(set(features)) != len(features):
+        raise ValueError("Feature không được trùng nhau hoặc trùng target")
+    if len(df) &lt; 30:
+        raise ValueError("Cần tối thiểu 30 dòng cho MVP")
+
+    # Mỗi feature/target phải numeric. Target không được thiếu.
+    X = df[features].apply(pd.to_numeric, errors="raise")
+    y = pd.to_numeric(df[target], errors="raise")
+    if y.isna().any() or not np.isfinite(y).all():
+        raise ValueError("Target có missing/infinite values")
+    if np.isinf(X.to_numpy(dtype=float)).any():
+        raise ValueError("Features có infinite values")
+
+    seed = config["seed"]
+    X_train_val, X_test, y_train_val, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=seed)
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_train_val, y_train_val, test_size=0.2, random_state=seed)
+    if X_train.isna().all(axis=0).any():
+        raise ValueError("Có feature hoàn toàn trống trong training set")
+    progress(0.10)
+
+    name = config["model_name"]
+    params = dict(config.get("params", {}))
+    opt = config["optimization"]
+    trial_history = []
+    best_params = dict(params)
+
+    if opt["enabled"]:
+        if name != "random_forest":
+            raise ValueError("MVP chỉ cho phép optimize random_forest")
+        space = {
+            "n_estimators": [50, 100, 150],
+            "max_depth": [3, 6, 10, None],
+        }
+        # 12 tổ hợp hữu hạn; không dùng test để chọn trial.
+        n_trials = min(opt["n_trials"], 12)
+        candidates = list(ParameterSampler(space, n_iter=n_trials,
+                                           random_state=seed))
+        best_val_mae = float("inf")
+        for index, candidate in enumerate(candidates):
+            model = build_model(name, candidate, seed)
+            model.fit(X_train, y_train)
+            val_pred = model.predict(X_val)
+            val_mae = float(mean_absolute_error(y_val, val_pred))
+            trial_history.append({"trial": index + 1,
+                                  "params": candidate, "val_mae": val_mae})
+            if val_mae &lt; best_val_mae:
+                best_val_mae = val_mae
+                best_params = candidate
+            progress(0.10 + 0.70 * (index + 1) / len(candidates))
+    else:
+        # Không chạy bất kỳ search nào: dùng đúng config người dùng.
+        model = build_model(name, params, seed)
+        model.fit(X_train, y_train)
+        val_mae = float(mean_absolute_error(y_val, model.predict(X_val)))
+        trial_history.append({"trial": 1, "params": params,
+                              "val_mae": val_mae, "mode": "fixed"})
+        progress(0.80)
+
+    # Dùng best params và refit trên train+val; test chưa hề tham gia chọn.
+    final_model = build_model(name, best_params, seed)
+    final_model.fit(X_train_val, y_train_val)
+    predicted = final_model.predict(X_test)
+    metrics = {
+        "mae": float(mean_absolute_error(y_test, predicted)),
+        "rmse": float(np.sqrt(mean_squared_error(y_test, predicted))),
+        "r2": float(r2_score(y_test, predicted)),
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(final_model, output_dir / "model.joblib")
+    result = {"metrics": metrics, "best_params": best_params,
+              "trials": trial_history,
+              "train_rows": len(X_train), "val_rows": len(X_val),
+              "test_rows": len(X_test)}
+    (output_dir / "result.json").write_text(
+        json.dumps(result, indent=2, default=str), encoding="utf-8")
+    (output_dir / "config.json").write_text(
+        json.dumps(config, indent=2), encoding="utf-8")
+    progress(1.0)
+    return result
+</code></pre></div>
+<p><strong>Giải thích từng phần:</strong> <code>build_model</code> là factory; imputer được <strong>fit trong pipeline</strong> trên train cho mỗi trial và refit train+val cuối cùng. <code>train_test_split</code> tạo holdout test trước, rồi tách validation trong train-val. Mỗi trial chỉ dùng validation; test chỉ dùng một lần cuối. <code>progress()</code> truyền ngược tỷ lệ cho job store. <code>model.joblib</code> là artifact nội bộ, không import/load từ nguồn không tin cậy. <strong>Hạn chế:</strong> dữ liệu rất lớn/columns categorical/time-series chưa được hỗ trợ trong engine này.</p>
+<h3 id="14-2-file-backend-app-main-py-upload-validation-va-job-api">14.2 File <code>backend/app/main.py</code>: upload, validation và job API</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python"># backend/app/main.py
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Literal
+import json
+import os
+import uuid
+
+import pandas as pd
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field, model_validator
+from app.ml.engine import train_experiment
+
+app = FastAPI(title="Configurable ML Studio API")
+DATA_DIR = Path(os.getenv("APP_DATA_DIR", "./data"))
+DATASETS = DATA_DIR / "datasets"
+RUNS = DATA_DIR / "runs"
+DATASETS.mkdir(parents=True, exist_ok=True)
+RUNS.mkdir(parents=True, exist_ok=True)
+MAX_BYTES = 20 * 1024 * 1024  # MVP: 20 MiB
+executor = ThreadPoolExecutor(max_workers=1)
+jobs: dict[str, dict] = {}  # DEMO: mất trạng thái khi restart
+
+class OptimizationConfig(BaseModel):
+    enabled: bool = False
+    algorithm: Literal["random"] | None = None
+    n_trials: int | None = Field(default=None, ge=1, le=12)
+
+    @model_validator(mode="after")
+    def validate_settings(self):
+        if self.enabled and (self.algorithm != "random" or self.n_trials is None):
+            raise ValueError("Bật optimize cần random + n_trials từ 1 đến 12")
+        return self
+
+class ExperimentRequest(BaseModel):
+    dataset_id: str
+    task_type: Literal["tabular_regression"] = "tabular_regression"
+    target_column: str
+    feature_columns: list[str] = Field(min_length=1)
+    model_name: Literal["linear_regression", "random_forest"]
+    params: dict[str, int | float | None] = Field(default_factory=dict)
+    optimization: OptimizationConfig = Field(default_factory=OptimizationConfig)
+    seed: int = 42
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+@app.get("/api/models")
+def models():
+    return [
+        {"name": "linear_regression", "task": "tabular_regression",
+         "supports_optimization": False},
+        {"name": "random_forest", "task": "tabular_regression",
+         "supports_optimization": True},
+    ]
+
+@app.post("/api/datasets", status_code=201)
+async def upload_dataset(file: UploadFile = File(...)):
+    if not (file.filename or "").lower().endswith(".csv"):
+        raise HTTPException(400, "MVP chỉ nhận CSV")
+    dataset_id = uuid.uuid4().hex
+    path = DATASETS / f"{dataset_id}.csv"  # Server tự tạo tên an toàn
+    written = 0
+    try:
+        with path.open("wb") as output:
+            while chunk := await file.read(1024 * 1024):
+                written += len(chunk)
+                if written &gt; MAX_BYTES:
+                    raise HTTPException(413, "File vượt giới hạn 20 MiB")
+                output.write(chunk)
+        df = pd.read_csv(path)
+        if df.empty or len(df) &gt; 200_000 or len(df.columns) &gt; 100:
+            raise HTTPException(422, "Dataset rỗng hoặc vượt giới hạn dòng/cột")
+        if not df.columns.is_unique:
+            raise HTTPException(422, "Tên cột không được trùng")
+        numeric = df.select_dtypes(include="number").columns.tolist()
+        if len(numeric) &lt; 2:
+            raise HTTPException(422, "Cần ít nhất 2 cột numeric")
+        preview = df.head(8).astype(object)
+        preview = preview.where(pd.notna(preview), None).to_dict("records")
+        info = {"id": dataset_id, "filename": file.filename,
+                "row_count": int(len(df)), "columns": df.columns.tolist(),
+                "numeric_columns": numeric, "preview": preview}
+        (DATASETS / f"{dataset_id}.json").write_text(
+            json.dumps(info, ensure_ascii=False, default=str), encoding="utf-8")
+        return info
+    except HTTPException:
+        path.unlink(missing_ok=True)
+        raise
+    except Exception as exc:
+        path.unlink(missing_ok=True)
+        raise HTTPException(422, f"Không đọc được CSV: {type(exc).__name__}") from exc
+    finally:
+        await file.close()
+
+@app.get("/api/datasets/{dataset_id}")
+def get_dataset(dataset_id: str):
+    meta = DATASETS / f"{dataset_id}.json"
+    if not dataset_id.isalnum() or not meta.is_file():
+        raise HTTPException(404, "Dataset not found")
+    return json.loads(meta.read_text(encoding="utf-8"))
+
+def _work(experiment_id: str, config: dict):
+    jobs[experiment_id]["status"] = "running"
+    try:
+        def progress(p: float):
+            jobs[experiment_id]["progress"] = round(p, 3)
+        result = train_experiment(
+            config, DATASETS / f'{config["dataset_id"]}.csv',
+            RUNS / experiment_id, progress)
+        jobs[experiment_id].update(status="completed", progress=1.0,
+                                   result=result)
+    except Exception as exc:
+        # DEMO: production phải log chi tiết ở server và phân loại lỗi.
+        jobs[experiment_id].update(status="failed", error=str(exc))
+
+@app.post("/api/experiments", status_code=202)
+def create_experiment(config: ExperimentRequest):
+    if not config.dataset_id.isalnum() or not (
+        DATASETS / f"{config.dataset_id}.csv").is_file():
+        raise HTTPException(404, "Dataset không tồn tại")
+    if config.optimization.enabled and config.model_name != "random_forest":
+        raise HTTPException(422, "Chỉ random_forest hỗ trợ optimization ở MVP")
+    if config.model_name == "random_forest":
+        n = config.params.get("n_estimators", 100)
+        d = config.params.get("max_depth", 10)
+        if (not isinstance(n, int) or not 10 &lt;= n &lt;= 500 or
+            d is not None and (not isinstance(d, int) or not 1 &lt;= d &lt;= 50)):
+            raise HTTPException(422, "Invalid forest hyperparameters")
+    experiment_id = uuid.uuid4().hex
+    jobs[experiment_id] = {"id": experiment_id, "status": "queued",
+                           "progress": 0.0, "error": None, "result": None}
+    executor.submit(_work, experiment_id, config.model_dump())
+    return {"experiment_id": experiment_id, "status": "queued"}
+
+@app.get("/api/experiments/{experiment_id}")
+def get_experiment(experiment_id: str):
+    if experiment_id not in jobs:
+        raise HTTPException(404, "Experiment not found")
+    return jobs[experiment_id]
+
+@app.get("/api/experiments/{experiment_id}/export")
+def export_experiment(experiment_id: str):
+    if experiment_id not in jobs or jobs[experiment_id]["status"] != "completed":
+        raise HTTPException(404, "Result not ready")
+    return FileResponse(RUNS / experiment_id / "result.json",
+                        filename=f"{experiment_id}_result.json")
+</code></pre></div>
+<p><strong>Đọc kỹ hạn chế của MVP</strong>: <code>jobs</code> dùng RAM, chỉ có một worker thread, không có xác thực người dùng, không hủy job, chưa có quota, logs persisted, healthcheck dependencies hay restart recovery. Dataset CSV/meta được lưu volume nhưng job status sẽ mất khi API restart. <strong>Không triển khai nguyên xi ra Internet</strong>. Trên production phải có metadata/job database, queue bền vững, giới hạn tài nguyên và auth. Ngoài ra upload hiện dựa vào pandas parsing, chưa có hardening đầy đủ cho mọi trường hợp CSV độc hại.</p>
+<h3 id="14-3-chay-backend-rieng-va-test-bang-docs">14.3 Chạy backend riêng và test bằng docs</h3>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell">cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# Mở http://127.0.0.1:8000/docs
+# Mở http://127.0.0.1:8000/api/health
+</code></pre></div>
+<p><strong>Trình tự test:</strong> (1) health 200; (2) POST file CSV tại Swagger <code>/docs</code>; (3) copy <code>id</code>; (4) POST <code>/api/experiments</code> với <code>dataset_id</code>, columns từ CSV; (5) GET job lặp lại đến <code>completed</code>; (6) GET <code>/export</code> để tải JSON. <strong>Không nên nối React nếu bước 1–5 còn lỗi.</strong></p>
+<h3 id="14-4-tao-dataset-demo-bang-script-khong-phu-thuoc-dataset-co-inh">14.4 Tạo dataset demo bằng script, không phụ thuộc dataset cố định</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python"># chạy từ root: python make_demo_csv.py
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+n = 300
+price = rng.uniform(5, 100, n)
+ad_spend = rng.uniform(0, 1000, n)
+sales = 200 + 0.4 * ad_spend - 1.5 * price + rng.normal(0, 15, n)
+pd.DataFrame({"price": price, "ad_spend": ad_spend,
+              "sales": sales}).to_csv("demo_sales.csv", index=False)
+print("Created demo_sales.csv")
+</code></pre></div>
+<p><strong>Mục tiêu test:</strong> target=<code>sales</code>, features=<code>price</code>,<code>ad_spend</code>, model=<code>random_forest</code>. Thử <code>optimization.enabled=false</code>, sau đó <code>true</code> với <code>algorithm=random,n_trials=5</code>. Cùng dữ liệu/seed, so sánh <strong>MAE/RMSE/R²</strong> và <code>best_params</code>.</p>
+<h2 id="15-moc-3-react-frontend-ket-noi-backend-that">15. Mốc 3: React frontend kết nối backend thật</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="15-moc-3-react-frontend-ket-noi-backend-that" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="15-1-dev-proxy-e-giam-loi-cors">15.1 Dev proxy để giảm lỗi CORS</h3>
+<p>File <code>frontend/vite.config.ts</code> (giữ plugin tạo sẵn, bổ sung <code>server.proxy</code>):</p>
+<div class="code-box"><div class="code-toolbar"><span>TYPESCRIPT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-typescript">import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: { "/api": "http://127.0.0.1:8000" },
+  },
+});
+</code></pre></div>
+<p>Khi dev, browser gửi <code>/api/...</code> tới Vite, Vite proxy tới FastAPI. Nên đặt request URL dạng <strong>relative <code>/api</code></strong> như vậy trong cả dev/prod, tránh hard-code localhost trong TS bundle. Nếu tách origin trực tiếp, backend cần CORS policy chính xác.</p>
+<h3 id="15-2-file-frontend-src-app-tsx-vertical-slice-ay-u">15.2 File <code>frontend/src/App.tsx</code>: vertical slice đầy đủ</h3>
+<div class="code-box"><div class="code-toolbar"><span>TSX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-tsx">import { useEffect, useState } from "react";
+import "./index.css";
+
+type Dataset = {
+  id: string; filename: string; row_count: number;
+  numeric_columns: string[];
+  preview: Record&lt;string, unknown&gt;[];
+};
+type ModelName = "linear_regression" | "random_forest";
+type Job = {
+  id: string;
+  status: "queued" | "running" | "completed" | "failed";
+  progress: number;
+  error: string | null;
+  result: null | {
+    metrics: { mae: number; rmse: number; r2: number };
+    best_params: Record&lt;string, unknown&gt;;
+    trials: { trial: number; val_mae: number }[];
+  };
+};
+
+async function api&lt;T&gt;(path: string, options?: RequestInit): Promise&lt;T&gt; {
+  const response = await fetch(`/api${path}`, options);
+  if (!response.ok) {
+    const msg = await response.text();
+    throw new Error(`${response.status}: ${msg}`);
+  }
+  return response.json() as Promise&lt;T&gt;;
+}
+
+function App() {
+  const [dataset, setDataset] = useState&lt;Dataset | null&gt;(null);
+  const [target, setTarget] = useState("");
+  const [features, setFeatures] = useState&lt;string[]&gt;([]);
+  const [modelName, setModelName] = useState&lt;ModelName&gt;("random_forest");
+  const [nEstimators, setNEstimators] = useState(100);
+  const [maxDepth, setMaxDepth] = useState(10);
+  const [optEnabled, setOptEnabled] = useState(false);
+  const [nTrials, setNTrials] = useState(5);
+  const [jobId, setJobId] = useState&lt;string | null&gt;(null);
+  const [job, setJob] = useState&lt;Job | null&gt;(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function uploadFile(file: File) {
+    setBusy(true); setError(""); setJobId(null); setJob(null);
+    try {
+      const form = new FormData(); form.append("file", file);
+      const data = await api&lt;Dataset&gt;("/datasets", {method: "POST", body: form});
+      setDataset(data);
+      const newTarget = data.numeric_columns.at(-1) ?? "";
+      setTarget(newTarget);
+      setFeatures(data.numeric_columns.filter(c =&gt; c !== newTarget));
+    } catch (e) {
+      setDataset(null);
+      setError(e instanceof Error ? e.message : "Upload thất bại");
+    } finally { setBusy(false); }
+  }
+
+  function toggleFeature(name: string, checked: boolean) {
+    setFeatures(old =&gt; checked ? [...old, name] : old.filter(x =&gt; x !== name));
+  }
+
+  async function runExperiment() {
+    if (!dataset || !target || features.length === 0 || features.includes(target)) {
+      setError("Hãy chọn dataset, target và features hợp lệ"); return;
+    }
+    setBusy(true); setError(""); setJobId(null); setJob(null);
+    try {
+      const payload = {
+        dataset_id: dataset.id, task_type: "tabular_regression",
+        target_column: target, feature_columns: features,
+        model_name: modelName,
+        params: modelName === "random_forest"
+          ? {n_estimators: nEstimators, max_depth: maxDepth} : {},
+        optimization: optEnabled &amp;&amp; modelName === "random_forest"
+          ? {enabled: true, algorithm: "random", n_trials: nTrials}
+          : {enabled: false},
+        seed: 42,
+      };
+      const created = await api&lt;{experiment_id: string}&gt;("/experiments", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload),
+      });
+      setJobId(created.experiment_id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không tạo được thí nghiệm");
+    } finally { setBusy(false); }
+  }
+
+  useEffect(() =&gt; {
+    if (!jobId || job?.status === "completed" || job?.status === "failed") return;
+    let active = true;
+    let timer: number | undefined;
+    const poll = async () =&gt; {
+      try {
+        const value = await api&lt;Job&gt;(`/experiments/${jobId}`);
+        if (active) setJob(value);
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Lỗi theo dõi job");
+      }
+    };
+    void poll();
+    timer = window.setInterval(() =&gt; { void poll(); }, 2000);
+    return () =&gt; { active = false; window.clearInterval(timer); };
+  }, [jobId, job?.status]);
+
+  return (
+    &lt;main className="studio"&gt;
+      &lt;header&gt;&lt;p className="eyebrow"&gt;Configurable ML Studio&lt;/p&gt;
+        &lt;h1&gt;Tạo thí nghiệm Machine Learning&lt;/h1&gt;
+        &lt;p&gt;Upload dữ liệu → Cấu hình mô hình → Tùy chọn tối ưu → Chạy.&lt;/p&gt;
+      &lt;/header&gt;
+      &lt;section className="panel"&gt;
+        &lt;h2&gt;1. Dataset&lt;/h2&gt;
+        &lt;label&gt;Chọn CSV (tối đa 20 MiB)
+          &lt;input type="file" accept=".csv" disabled={busy}
+            onChange={e =&gt; { const f=e.target.files?.[0]; if(f) void uploadFile(f); }} /&gt;
+        &lt;/label&gt;
+        {dataset &amp;&amp; &lt;&gt;
+          &lt;p&gt;&lt;strong&gt;{dataset.filename}&lt;/strong&gt; — {dataset.row_count} rows&lt;/p&gt;
+          &lt;label&gt;Target column
+            &lt;select value={target} onChange={e =&gt; {
+              const value = e.target.value;
+              setTarget(value);
+              setFeatures(old =&gt; old.filter(x =&gt; x !== value));
+            }}&gt;
+              {dataset.numeric_columns.map(c =&gt; &lt;option key={c} value={c}&gt;{c}&lt;/option&gt;)}
+            &lt;/select&gt;
+          &lt;/label&gt;
+          &lt;fieldset&gt;&lt;legend&gt;Feature columns&lt;/legend&gt;
+            {dataset.numeric_columns.filter(c =&gt; c !== target).map(c =&gt; (
+              &lt;label className="check" key={c}&gt;
+                &lt;input type="checkbox" checked={features.includes(c)}
+                  onChange={e =&gt; toggleFeature(c, e.target.checked)} /&gt; {c}
+              &lt;/label&gt;
+            ))}
+          &lt;/fieldset&gt;
+          &lt;details&gt;&lt;summary&gt;Preview 3 rows&lt;/summary&gt;
+            &lt;pre&gt;{JSON.stringify(dataset.preview.slice(0, 3), null, 2)}&lt;/pre&gt;
+          &lt;/details&gt;
+        &lt;/&gt;}
+      &lt;/section&gt;
+      &lt;section className="panel"&gt;
+        &lt;h2&gt;2. Model &amp; hyperparameters&lt;/h2&gt;
+        &lt;label&gt;Model
+          &lt;select value={modelName} onChange={e =&gt; {
+            const next=e.target.value as ModelName;
+            setModelName(next);
+            if(next === "linear_regression") setOptEnabled(false);
+          }}&gt;
+            &lt;option value="linear_regression"&gt;Linear Regression&lt;/option&gt;
+            &lt;option value="random_forest"&gt;Random Forest&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/label&gt;
+        {modelName === "random_forest" &amp;&amp; &lt;div className="fields"&gt;
+          &lt;label&gt;n_estimators
+            &lt;input type="number" min={10} max={500} value={nEstimators}
+              onChange={e =&gt; setNEstimators(Number(e.target.value))} /&gt;
+          &lt;/label&gt;
+          &lt;label&gt;max_depth
+            &lt;input type="number" min={1} max={50} value={maxDepth}
+              onChange={e =&gt; setMaxDepth(Number(e.target.value))} /&gt;
+          &lt;/label&gt;
+        &lt;/div&gt;}
+      &lt;/section&gt;
+      &lt;section className="panel"&gt;
+        &lt;h2&gt;3. Optional optimization&lt;/h2&gt;
+        &lt;label className="check"&gt;
+          &lt;input type="checkbox" checked={optEnabled}
+            disabled={modelName !== "random_forest"}
+            onChange={e =&gt; setOptEnabled(e.target.checked)} /&gt;
+          Bật tìm kiếm hyperparameters (Random Search)
+        &lt;/label&gt;
+        {optEnabled &amp;&amp; &lt;label&gt;Số trials (1–12)
+          &lt;input type="number" min={1} max={12} value={nTrials}
+            onChange={e =&gt; setNTrials(Number(e.target.value))} /&gt;
+        &lt;/label&gt;}
+        &lt;button disabled={busy || !dataset || features.length===0}
+          onClick={() =&gt; void runExperiment()}&gt;
+          {busy ? "Đang xử lý..." : "Run Experiment"}
+        &lt;/button&gt;
+      &lt;/section&gt;
+      {error &amp;&amp; &lt;p role="alert" className="error"&gt;{error}&lt;/p&gt;}
+      {job &amp;&amp; &lt;section className="panel" aria-live="polite"&gt;
+        &lt;h2&gt;4. Kết quả&lt;/h2&gt;
+        &lt;p&gt;Job: &lt;code&gt;{job.id}&lt;/code&gt; · {job.status}&lt;/p&gt;
+        &lt;progress value={job.progress} max={1} /&gt;
+        &lt;p&gt;{Math.round(job.progress * 100)}%&lt;/p&gt;
+        {job.status === "failed" &amp;&amp; &lt;p className="error"&gt;{job.error}&lt;/p&gt;}
+        {job.status === "completed" &amp;&amp; job.result &amp;&amp; &lt;&gt;
+          &lt;div className="metrics"&gt;
+            {Object.entries(job.result.metrics).map(([key,value]) =&gt;
+              &lt;div className="metric" key={key}&gt;&lt;small&gt;{key.toUpperCase()}&lt;/small&gt;
+                &lt;strong&gt;{value.toFixed(4)}&lt;/strong&gt;&lt;/div&gt;)}
+          &lt;/div&gt;
+          &lt;h3&gt;Best params&lt;/h3&gt;
+          &lt;pre&gt;{JSON.stringify(job.result.best_params, null, 2)}&lt;/pre&gt;
+          &lt;h3&gt;Trials&lt;/h3&gt;
+          &lt;pre&gt;{JSON.stringify(job.result.trials, null, 2)}&lt;/pre&gt;
+          &lt;a href={`/api/experiments/${job.id}/export`}&gt;Tải kết quả JSON&lt;/a&gt;
+        &lt;/&gt;}
+      &lt;/section&gt;}
+    &lt;/main&gt;
+  );
+}
+
+export default App;
+</code></pre></div>
+<p><strong>Giải thích lifecycle:</strong> Upload thành công tạo dataset ID và danh sách cột số. Người dùng đổi target/features; React giữ state. Click Run gửi payload. Backend trả job ID ngay; effect polling 2 giây/lần, ngừng khi <code>completed</code>/<code>failed</code>. Metrics lấy từ JSON thật; không sinh số giả ở frontend. <code>n_trials</code> chỉ xuất hiện trong payload nếu bật. Mẫu này cố ý đơn giản: về sau tách thành components/services/hooks riêng.</p>
+<h3 id="15-3-file-frontend-src-index-css-giao-dien-gon-responsive">15.3 File <code>frontend/src/index.css</code>: giao diện gọn, responsive</h3>
+<div class="code-box"><div class="code-toolbar"><span>CSS</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-css">:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #1d2740; background: #f5f7fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.studio { width: min(980px, calc(100% - 32px)); margin: 48px auto 96px; }
+h1 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.04em; }
+.eyebrow { color: #3867cf; text-transform: uppercase; font-weight: 800;
+  letter-spacing: .14em; font-size: 12px; }
+.panel { padding: 28px; margin-top: 20px; border-radius: 16px;
+  background: white; border: 1px solid #e1e6ef; box-shadow: 0 8px 30px #16294f0a; }
+.panel h2 { margin: 0 0 18px; font-size: 21px; }
+label { display: block; margin: 16px 0; font-weight: 600; }
+label input:not([type="checkbox"]), label select { display: block; width: 100%;
+  margin-top: 8px; padding: 11px; border: 1px solid #cbd5e4;
+  border-radius: 9px; font: inherit; }
+.check { font-weight: 500; display: flex; gap: 10px; align-items: center; }
+.fields, .metrics { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.metrics { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 20px 0; }
+.metric { background: #f3f6fd; padding: 20px; border-radius: 10px; }
+.metric small, .metric strong { display: block; }
+.metric strong { font-size: 23px; margin-top: 10px; }
+button { border: 0; background: #315fe4; color: white; padding: 13px 22px;
+  border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.error { color: #b42318; font-weight: 600; }
+pre { overflow-x: auto; padding: 15px; background: #0c1730; color: #e6eaf2;
+  border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+progress { width: 100%; height: 14px; }
+fieldset { border: 1px solid #d9e1ed; border-radius: 9px; }
+@media (max-width: 650px) {
+  .panel { padding: 18px; } .fields, .metrics { grid-template-columns: 1fr; }
+}
+</code></pre></div>
+<h3 id="15-4-kiem-tra-frontend-dev-chay-that">15.4 Kiểm tra frontend dev chạy thật</h3>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell"># Terminal 1
+cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --port 8000
+
+# Terminal 2
+cd frontend
+npm run dev
+# Mở URL Vite thông báo, thường http://localhost:5173
+</code></pre></div>
+<p><strong>Acceptance:</strong> Upload <code>demo_sales.csv</code>; danh sách numeric columns xuất hiện; target <code>sales</code>; features <code>price, ad_spend</code>; run no-opt; status đổi và metrics xuất hiện; bật optimization và có trial history; mở Developer Tools/Network thấy request <code>POST /api/experiments</code> với payload chính xác.</p>
+<p><strong>Nếu lỗi:</strong> <code>NetworkError</code> → kiểm tra backend có chạy, Vite proxy; <code>422</code> → inspect request body ở Network; <code>500</code> → nhìn terminal FastAPI; <code>NaN</code> → kiểm soát numeric input và schema; UI hiển thị mã lỗi thô → viết error parser thân thiện hơn.</p>
+<h2 id="16-moc-4-ong-goi-toan-bo-bang-docker-compose">16. Mốc 4: đóng gói toàn bộ bằng Docker Compose</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="16-moc-4-ong-goi-toan-bo-bang-docker-compose" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="16-1-file-backend-dockerfile">16.1 File <code>backend/Dockerfile</code></h3>
+<div class="code-box"><div class="code-toolbar"><span>DOCKERFILE</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-dockerfile">FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app ./app
+RUN useradd --create-home appuser &amp;&amp; mkdir -p /app/data &amp;&amp; chown appuser:appuser /app/data
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+</code></pre></div>
+<h3 id="16-2-file-frontend-nginx-conf">16.2 File <code>frontend/nginx.conf</code></h3>
+<div class="code-box"><div class="code-toolbar"><span>NGINX</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-nginx">server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+  location /api/ {
+    proxy_pass http://api:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+  location / { try_files $uri $uri/ /index.html; }
+}
+</code></pre></div>
+<h3 id="16-3-file-frontend-dockerfile">16.3 File <code>frontend/Dockerfile</code></h3>
+<div class="code-box"><div class="code-toolbar"><span>DOCKERFILE</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-dockerfile">FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+</code></pre></div>
+<h3 id="16-4-file-goc-compose-yaml">16.4 File gốc <code>compose.yaml</code></h3>
+<div class="code-box"><div class="code-toolbar"><span>YAML</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-yaml">services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      APP_DATA_DIR: /app/data
+    volumes:
+      - ml_data:/app/data
+    expose:
+      - "8000"
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+volumes:
+  ml_data:
+</code></pre></div>
+<h3 id="16-5-chay-kiem-tra-don-dep-an-toan">16.5 Chạy, kiểm tra, dọn dẹp an toàn</h3>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell"># Từ thư mục ml-studio/ chứa compose.yaml
+docker compose config
+docker compose up --build -d
+docker compose ps
+docker compose logs -f api
+# Mở http://localhost:8080
+# API health: http://localhost:8080/api/health
+
+# Khi cần dừng:
+docker compose down
+# Đừng dùng -v nếu muốn giữ CSV/artifacts trong ml_data.
+</code></pre></div>
+<p><strong>Lưu ý Windows:</strong> Nếu lỗi <code>Docker Desktop Linux Engine not found</code>, phải sửa Docker/WSL trước; <strong>lỗi này xảy ra trước khi app code thực thi</strong>. Nếu Nginx trả 502, <code>docker compose logs api</code>, kiểm tra API có sống và tên service đúng. Nếu frontend build báo TS errors, chạy <code>cd frontend; npm run build</code> local để tìm lỗi trước.</p>
+<h3 id="16-6-ong-goi-nghia-la-gi-o-cac-muc-khac-nhau">16.6 “Đóng gói” nghĩa là gì ở các mức khác nhau?</h3>
+<ol>
+<li><strong>Chạy local bằng Docker:</strong> máy có Docker Desktop → <code>docker compose up</code>; phù hợp demo và phát triển.</li>
+<li><strong>Deploy lên server:</strong> build/push images, TLS/HTTPS, domain, storage, backup, auth, reverse proxy; không chỉ là copy ZIP.</li>
+<li><strong>Desktop <code>.exe</code>:</strong> Electron/Tauri đóng gói UI <strong>nhưng Python model vẫn cần backend được bundle/đi kèm</strong>, quản lý process và dependency; không tự nhiên có <code>.exe</code> chỉ nhờ Docker. Chỉ bắt đầu khi web ổn định.</li>
+</ol>
+<hr/>
+<h2 id="17-moc-5-test-du-lieu-api-ui-va-end-to-end">17. Mốc 5: test dữ liệu, API, UI và end-to-end</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="17-moc-5-test-du-lieu-api-ui-va-end-to-end" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="17-1-unit-test-ml-engine-test-co-va-khong-toi-uu">17.1 Unit test ML engine: test có và không tối ưu</h3>
+<p>Tạo <code>backend/tests/test_engine.py</code>:</p>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">from pathlib import Path
+import numpy as np
+import pandas as pd
+from app.ml.engine import train_experiment
+
+
+def make_file(tmp_path: Path):
+    rng = np.random.default_rng(5)
+    x = rng.normal(size=80)
+    df = pd.DataFrame({"x": x, "z": x * 0.2 + 0.5,
+                       "y": 3 * x + rng.normal(size=80) * 0.1})
+    path = tmp_path / "different_schema.csv"
+    df.to_csv(path, index=False)
+    return path
+
+
+def config(enabled=False):
+    return {"target_column": "y", "feature_columns": ["x", "z"],
+            "model_name": "random_forest", "params": {"n_estimators": 30,
+            "max_depth": 4}, "seed": 42,
+            "optimization": {"enabled": enabled, "n_trials": 3}}
+
+
+def test_training_without_search(tmp_path):
+    path = make_file(tmp_path)
+    progress = []
+    result = train_experiment(config(False), path, tmp_path / "run0",
+                              progress.append)
+    assert set(result["metrics"]) == {"mae", "rmse", "r2"}
+    assert result["best_params"] == config(False)["params"]
+    assert len(result["trials"]) == 1
+    assert progress[-1] == 1.0
+    assert (tmp_path / "run0" / "result.json").is_file()
+
+
+def test_training_with_search(tmp_path):
+    result = train_experiment(config(True), make_file(tmp_path),
+                              tmp_path / "run1", lambda p: None)
+    assert len(result["trials"]) == 3
+    assert result["best_params"]["n_estimators"] in [50, 100, 150]
+</code></pre></div>
+<div class="code-box"><div class="code-toolbar"><span>POWERSHELL</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-powershell">cd backend
+python -m pytest -q
+</code></pre></div>
+<p><strong>Thử nghiệm bổ sung nên tự viết:</strong> <code>target</code> không tồn tại; target có <code>NaN</code>; feature toàn missing; duplicate features; CSV có 2 dòng; train không optimize với LinearRegression; optimizer bật cho model unsupported phải bị API từ chối; 2 file khác tên cột đều chạy. <strong>Test nào cũng phải có kết quả pass/fail rõ ràng, không chỉ in log.</strong></p>
+<h3 id="17-2-api-test-voi-testclient">17.2 API test với TestClient</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python"># backend/tests/test_api.py
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+def test_health():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json()["ok"] is True
+
+
+def test_invalid_experiment():
+    response = client.post("/api/experiments", json={
+        "dataset_id": "missing", "target_column": "sales",
+        "feature_columns": ["price"], "model_name": "random_forest",
+        "optimization": {"enabled": True, "algorithm": "random",
+                         "n_trials": 0}
+    })
+    assert response.status_code == 422
+</code></pre></div>
+<h3 id="17-3-manual-e2e-checklist-dung-cung-mot-browser-session">17.3 Manual E2E checklist (dùng cùng một browser session)</h3>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="0" type="checkbox"/>Truy cập <code>http://localhost:8080</code>, không bị blank screen.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="1" type="checkbox"/>Upload dataset hợp lệ, hiển thị tên, số dòng, cột số, preview.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="2" type="checkbox"/>Upload <code>.txt</code> hoặc CSV thiếu cột numeric, báo lỗi giải thích được.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="3" type="checkbox"/>Chọn target khác, feature cũ không chứa target mới.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="4" type="checkbox"/>LinearRegression không cho bật optimizer.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="5" type="checkbox"/>RandomForest với optimizer tắt → một trial mode fixed.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="6" type="checkbox"/>RandomForest với optimizer bật → có n_trials và best_params.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="7" type="checkbox"/>Nhập parameter ngoài giới hạn → backend từ chối; UI không báo success giả.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="8" type="checkbox"/>Job chạy → có ID, status/progress, metrics và export JSON.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="9" type="checkbox"/>Restart <code>docker compose</code>, kiểm tra volume file còn (lưu ý job history RAM sẽ mất trong MVP).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="10" type="checkbox"/>Mở Network tab, không có CORS error; <code>/api/health</code> trả 200.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="11" type="checkbox"/>Thử màn hình hẹp; không tràn chiều ngang hoặc mất nút Run.</li>
+</ul>
+<h3 id="17-4-test-chong-leakage-va-ung-khoa-hoc">17.4 Test chống leakage và đúng khoa học</h3>
+<ul>
+<li>Dùng dữ liệu có thứ tự thời gian và xác nhận splitter <strong>không shuffle</strong> cho time-series.</li>
+<li>Kiểm tra scaler/imputer <code>.fit</code> chỉ trên train, không <code>.fit_transform</code> toàn dataset trước split.</li>
+<li>Tách test khỏi tuning; không dùng test metric để chọn best trial.</li>
+<li>Lưu seed, feature list, split indices/fingerprint, dependency versions.</li>
+<li>Khi so sánh 2 algorithms, dùng cùng tập test.</li>
+<li>Assert output shape LSTM và offset <code>lookback/horizon</code> với chuỗi nhỏ tính tay.</li>
+</ul>
+<h2 id="18-moc-6-tich-hop-lstm-optimization-that-tu-repo-cu">18. Mốc 6: tích hợp LSTM/optimization thật từ repo cũ</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="18-moc-6-tich-hop-lstm-optimization-that-tu-repo-cu" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="18-1-khong-noi-code-cu-bang-cach-import-vao-api-route">18.1 Không nối code cũ bằng cách import vào API route</h3>
+<p>Hãy tạo adapter <code>backend/app/ml/adapters/lstm_forecaster.py</code> nhận data chuẩn đã được chuẩn bị. Mọi lựa chọn của user phải đi qua validated config. <strong>Không hard-code CSV path</strong>, không cho adapter đọc file theo tên user upload, không cho optimizer tự load một dataset mặc định.</p>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python"># Thiết kế interface (SKELETON, chưa phải adapter runnable)
+from dataclasses import dataclass
+from typing import Protocol
+import numpy as np
+
+@dataclass
+class PreparedTimeSeries:
+    x_train: np.ndarray
+    y_train: np.ndarray
+    x_val: np.ndarray
+    y_val: np.ndarray
+    x_test: np.ndarray
+    y_test: np.ndarray
+    target_scaler: object
+    timestamps_test: np.ndarray
+
+class Forecaster(Protocol):
+    def fit(self, data: PreparedTimeSeries,
+            params: dict, seed: int) -&gt; object: ...
+    def predict(self, fitted_model: object,
+                x: np.ndarray) -&gt; np.ndarray: ...
+
+class Optimizer(Protocol):
+    def search(self, train_data: PreparedTimeSeries,
+               train_fn: callable, search_space: dict,
+               n_trials: int, seed: int) -&gt; dict: ...
+</code></pre></div>
+<p><strong>Lưu ý:</strong> <code>callable</code> ở skeleton là mô tả ý tưởng; trong code production nên định nghĩa <code>Callable</code> có signature rõ ràng. Adapter phải có interface riêng cho <code>.save/.load</code> và inverse transform predictions để metrics đúng đơn vị. Không phụ thuộc vào FastAPI hay React.</p>
+<h3 id="18-2-cong-thuc-lstm-can-hieu-truoc-khi-ua-vao-web">18.2 Công thức LSTM cần hiểu trước khi đưa vào web</h3>
+<p>Với input <code>x_t</code>, hidden trước <code>h_(t-1)</code> và cell trước <code>c_(t-1)</code>, LSTM dùng 4 gate:</p>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">f_t = sigmoid(W_f [h_(t-1), x_t] + b_f)         forget gate
+i_t = sigmoid(W_i [h_(t-1), x_t] + b_i)         input gate
+g_t = tanh(W_g [h_(t-1), x_t] + b_g)          candidate
+c_t = f_t * c_(t-1) + i_t * g_t               cell state
+o_t = sigmoid(W_o [h_(t-1), x_t] + b_o)         output gate
+h_t = o_t * tanh(c_t)                          hidden state
+</code></pre></div>
+<p>Dấu <code>*</code> ở đây là nhân theo phần tử. LSTM ra đời để giữ luồng thông tin qua nhiều bước thời gian tốt hơn RNN đơn giản, nhưng không miễn nhiễm overfitting hoặc sai split. Cần hiểu <strong>forward, loss, backward through time, optimizer update</strong> ở mức tổng quan trước khi dựng form <code>hidden_size</code>/<code>num_layers</code>.</p>
+<h3 id="18-3-minimal-pytorch-model-danh-cho-adapter-tiep-theo">18.3 Minimal PyTorch model (dành cho adapter tiếp theo)</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">import torch
+from torch import nn
+
+class LSTMRegressor(nn.Module):
+    def __init__(self, input_size: int, hidden_size: int,
+                 num_layers: int, dropout: float = 0.0):
+        super().__init__()
+        self.lstm = nn.LSTM(
+            input_size=input_size, hidden_size=hidden_size,
+            num_layers=num_layers, batch_first=True,
+            dropout=dropout if num_layers &gt; 1 else 0.0,
+        )
+        self.output = nn.Linear(hidden_size, 1)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        sequence, (hidden, cell) = self.lstm(x)
+        return self.output(sequence[:, -1, :])
+</code></pre></div>
+<p>Nếu <code>X</code> có shape <code>(batch=32, lookback=30, features=5)</code>, <code>input_size=5</code>; output shape <code>(32,1)</code> cho one-step scalar forecast. <strong>Chưa đầy đủ để train</strong>: phải thêm DataLoader, loss, optimizer, training loop, validation/early stopping, device, model save/inference. Dùng lại training code repo thực tế nếu đã có, chỉ refactor interface.</p>
+<h3 id="18-4-sequence-builder-ung-horizon">18.4 Sequence builder, đúng horizon</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python">import numpy as np
+
+def make_windows(values: np.ndarray, lookback: int, horizon: int):
+    """Dự báo một giá trị tại t + horizon - 1 từ lookback quá khứ.
+
+    values: shape (n, features), target ở cột 0 trong ví dụ này.
+    """
+    xs, ys = [], []
+    for end in range(lookback, len(values) - horizon + 1):
+        xs.append(values[end - lookback:end])
+        ys.append(values[end + horizon - 1, 0])
+    if not xs:
+        raise ValueError("Không đủ dữ liệu cho lookback và horizon")
+    return np.stack(xs), np.asarray(ys).reshape(-1, 1)
+
+example = np.array([[10.], [12.], [9.], [15.], [18.]])
+X, y = make_windows(example, lookback=3, horizon=1)
+assert X.shape == (2, 3, 1)
+assert y[:, 0].tolist() == [15.0, 18.0]
+</code></pre></div>
+<p>Nếu split theo thời gian, <strong>đừng ghép future rows vào training windows</strong>. Với validation/test, có thể mang theo <code>lookback</code> điểm lịch sử từ cuối partition trước để tạo input đầu partition sau, <strong>miễn toàn bộ input diễn ra trước thời điểm target</strong>. Cách xử lý tùy mục tiêu đánh giá (one-step rolling vs direct horizon). Viết rõ protocol thay vì “làm sao thấy metric đẹp”.</p>
+<h3 id="18-5-tach-training-config-va-optimization-config-trong-adapter">18.5 Tách training config và optimization config trong adapter</h3>
+<div class="code-box"><div class="code-toolbar"><span>PYTHON</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-python"># Minh họa application service
+
+def orchestrate(config, prepared, model_registry, optimizer_registry):
+    trainer = model_registry.get(config.model.name)
+    if not config.optimization.enabled:
+        selected = config.model.params
+        # Train đúng một cấu hình
+    else:
+        optimizer = optimizer_registry.get(config.optimization.algorithm)
+        selected = optimizer.search(
+            data=prepared,
+            train_eval=lambda p: trainer.fit_validate(prepared, p),
+            search_space=config.optimization.search_space,
+            n_trials=config.optimization.n_trials,
+            seed=config.seed,
+        )
+    # Sau selection: refit nếu protocol yêu cầu → evaluate TEST một lần.
+    return trainer.refit_and_test(prepared, selected)
+</code></pre></div>
+<p>Đây là <strong>pseudocode minh họa kiến trúc</strong>, chưa chạy vì <code>config</code> và registries chưa được định nghĩa. Hãy chuyển sang runnable sau khi đã kiểm tra signatures của code repo thực. Nếu code cũ dùng <strong>GA/PSO/SA hay tối ưu hậu xử lý dự báo</strong>, phải làm rõ mục tiêu: <strong>hyperparameter tuning</strong> khác với <strong>weight optimization</strong> hoặc <strong>post-processing optimization</strong>. Có thể đặt thêm <code>optimization.stage = "hyperparameter" | "training" | "postprocess"</code>, nhưng mỗi stage cần chiến lược đánh giá riêng và không được làm lộ test.</p>
+<h3 id="18-6-bang-oi-chieu-refactor-code-cu">18.6 Bảng đối chiếu refactor code cũ</h3>
+<table>
+<thead>
+<tr>
+<th>Trong repo cũ</th>
+<th>Thay bằng</th>
+<th>Lý do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pd.read_csv("fixed.csv")</code></td>
+<td><code>dataset_store.get_path(dataset_id)</code></td>
+<td>Cho nhiều dataset</td>
+</tr>
+<tr>
+<td><code>TARGET = "Close"</code></td>
+<td><code>config.data.target_column</code></td>
+<td>Cho chọn nhãn</td>
+</tr>
+<tr>
+<td><code>EPOCHS = 100</code></td>
+<td><code>config.model.params.epochs</code></td>
+<td>Cấu hình từ UI</td>
+</tr>
+<tr>
+<td><code>if optimizer...</code> rải rác</td>
+<td><code>OptimizationManager</code></td>
+<td>Bật/tắt một nơi</td>
+</tr>
+<tr>
+<td><code>plt.show()</code></td>
+<td><code>savefig(artifact_path)</code> + data JSON</td>
+<td>Browser không thấy cửa sổ Matplotlib server</td>
+</tr>
+<tr>
+<td><code>print(loss)</code></td>
+<td>log/callback/metrics</td>
+<td>Theo dõi job</td>
+</tr>
+<tr>
+<td>Kết quả chỉ trong RAM</td>
+<td><code>ArtifactStore</code></td>
+<td>Tải/so sánh lại</td>
+</tr>
+<tr>
+<td><code>train_test_split(...shuffle=True)</code> cho time-series</td>
+<td>chronological split</td>
+<td>Không leak tương lai</td>
+</tr>
+</tbody>
+</table>
+<h3 id="18-7-iem-hoan-thanh-khi-tich-hop-lstm">18.7 Điểm hoàn thành khi tích hợp LSTM</h3>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="12" type="checkbox"/>Form chỉ hiện LSTM ở <code>time_series_forecasting</code>.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="13" type="checkbox"/>User chọn <code>time_column</code>, target, features, lookback, horizon.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="14" type="checkbox"/>Sort timestamps, xử lý duplicates/timezone và split theo thời gian.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="15" type="checkbox"/>Validation không dùng test; scaler fit chỉ train.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="16" type="checkbox"/><code>X.shape</code>, <code>y.shape</code>, inverse scaling có unit tests.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="17" type="checkbox"/>Bật optimizer: trial history + best val metric; tắt: đúng params user.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="18" type="checkbox"/>Artifact có model <code>state_dict</code> + preprocessing + input schema + config.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="19" type="checkbox"/>Biểu đồ actual/predicted có timestamps đúng.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox track-check" data-checkbox="20" type="checkbox"/>Kết quả LSTM có so sánh với naive baseline.</li>
+</ul>
+<h2 id="19-moc-7-nang-mvp-thanh-ung-dung-su-dung-lau-dai">19. Mốc 7: nâng MVP thành ứng dụng sử dụng lâu dài</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="19-moc-7-nang-mvp-thanh-ung-dung-su-dung-lau-dai" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="19-1-thay-ram-job-store-bang-database-queue">19.1 Thay RAM job store bằng database + queue</h3>
+<p>Bản MVP chỉ thích hợp trình diễn. Sản phẩm thật cần ít nhất một DB metadata và hàng đợi bền vững. Đề xuất giai đoạn 2: <strong>PostgreSQL/SQLite (metadata) + Redis queue + Celery/RQ worker</strong>. Với một máy một người dùng, SQLite vẫn đủ cho metadata ban đầu; khi nhiều worker đồng thời, xem xét PostgreSQL. Worker chạy riêng để restart API không phá training process.</p>
+<div class="code-box"><div class="code-toolbar"><span>TEXT</span><button aria-label="Sao chép mã nguồn" class="copy-code" type="button">⧉ Sao chép</button></div><pre><code class="language-text">             Browser (React)
+                    |
+             Nginx / TLS
+                    |
+               FastAPI
+           /         |       \
+       Database   File Store   Redis Queue
+                                 |
+                            ML Worker(s)
+                           /            \
+                        Model           Results
+</code></pre></div>
+<p><strong>Job state machine rõ ràng:</strong> <code>queued → running → completed|failed|cancelled</code>. Lưu <code>created_at</code>, <code>started_at</code>, <code>finished_at</code>, <code>requested_by</code>, <code>error_code</code>, <code>progress</code>, <code>heartbeat</code>, <code>retry_count</code>. Khi user cancel, worker phải kiểm tra tín hiệu giữa epoch/trial, không chỉ đổi chữ trên UI.</p>
+<h3 id="19-2-tach-upload-storage-khoi-model-artifacts">19.2 Tách upload storage khỏi model artifacts</h3>
+<p>Dataset original <strong>read-only</strong> sau upload; mỗi experiment lưu fingerprint/hash để chứng minh cùng dữ liệu. Mô hình và kết quả đặt dưới <code>runs/{experiment_id}</code>; không ghi đè config khi run thứ hai. Với nhiều người, kiểm tra quyền sở hữu dataset/job/artifact ở <strong>mọi</strong> API endpoint, không chỉ frontend.</p>
+<h3 id="19-3-bao-mat-toi-thieu-truoc-khi-public">19.3 Bảo mật tối thiểu trước khi public</h3>
+<ul>
+<li>Authentication (session/token) và authorization cho dataset/job của từng người.</li>
+<li>File upload quota + extension/content validation + kích thước + encoding + anti-DoS.</li>
+<li>Không load pickle/joblib từ user, không chạy shell command từ form.</li>
+<li>Secrets ở server environment/secret store, HTTPS ở reverse proxy.</li>
+<li>Rate limiting, logging và backup/restore dữ liệu.</li>
+<li>Dependency audit, hạn chế outbound network của worker nếu không cần.</li>
+<li>Có privacy policy và thông báo rõ việc lưu dataset của người dùng.</li>
+</ul>
+<h3 id="19-4-ci-cd-on-gian">19.4 CI/CD đơn giản</h3>
+<p>Tạo pipeline gồm: <code>python -m pytest</code>, <code>npm ci &amp;&amp; npm run build</code>, <code>docker compose config</code>, build images. Chỉ deploy khi tests pass. Version hóa API và config schema; thêm migration khi database thay đổi. Không commit file dataset hoặc <code>.venv</code>, <code>node_modules</code>, <code>data/</code>, <code>dist/</code>.</p>
+<h2 id="20-moc-8-anh-gia-san-pham-va-trinh-bay-bao-cao">20. Mốc 8: đánh giá sản phẩm và trình bày báo cáo</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="20-moc-8-anh-gia-san-pham-va-trinh-bay-bao-cao" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<h3 id="20-1-tieu-chi-cham-noi-bo">20.1 Tiêu chí chấm nội bộ</h3>
+<table>
+<thead>
+<tr>
+<th>Trục</th>
+<th style="text-align:right">Trọng số tham khảo</th>
+<th>Bằng chứng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-configurable dataset</td>
+<td style="text-align:right">20%</td>
+<td>Hai CSV schema khác nhau chạy được</td>
+</tr>
+<tr>
+<td>Hyperparameter UI &amp; validation</td>
+<td style="text-align:right">15%</td>
+<td>Input sai bị chặn, output đúng</td>
+</tr>
+<tr>
+<td>Optional optimization đúng logic</td>
+<td style="text-align:right">15%</td>
+<td>Test toggle on/off, trial log</td>
+</tr>
+<tr>
+<td>ML methodology</td>
+<td style="text-align:right">20%</td>
+<td>Không leakage, test holdout, metric đúng</td>
+</tr>
+<tr>
+<td>React UX &amp; API</td>
+<td style="text-align:right">10%</td>
+<td>Wizard, trạng thái, error handling</td>
+</tr>
+<tr>
+<td>Docker packaging</td>
+<td style="text-align:right">10%</td>
+<td>Chạy trên máy mới bằng Compose</td>
+</tr>
+<tr>
+<td>Testing &amp; documentation</td>
+<td style="text-align:right">10%</td>
+<td>Tests, README, screenshots, issues</td>
+</tr>
+</tbody>
+</table>
+<h3 id="20-2-demo-truoc-giang-vien-nhom">20.2 Demo trước giảng viên/nhóm</h3>
+<ol>
+<li>Giới thiệu mục tiêu và sơ đồ 3 tầng (React → FastAPI → ML/Storage).</li>
+<li>Upload <strong>dataset A</strong>, chọn target/features, chạy baseline no-opt, xem metrics.</li>
+<li>Bật optimization trên model hỗ trợ, n_trials=5; giải thích best trial lấy từ validation, không phải test.</li>
+<li>Upload <strong>dataset B khác tên cột</strong>; không sửa code vẫn chạy được.</li>
+<li>Show JSON config, API <code>/docs</code>, result artifacts, trạng thái job.</li>
+<li>Dừng và bật lại Docker, chứng minh dataset/artifacts persist ở volume (trừ job history RAM của MVP).</li>
+<li>Nêu giới hạn hiện tại và lộ trình LSTM/production.</li>
+</ol>
+<h3 id="20-3-loi-demo-can-chuan-bi-truoc">20.3 Lỗi demo cần chuẩn bị trước</h3>
+<ul>
+<li>Nên dùng dataset vài trăm dòng; <strong>không demo lần đầu bằng dataset nhiều GB</strong>.</li>
+<li>Mở Docker Desktop và xác nhận Engine chạy trước demo.</li>
+<li>Cache Docker images, pin dependencies để tránh lỗi mạng cài thư viện.</li>
+<li>Tự chạy <code>npm run build</code>, <code>pytest</code> trước buổi demo.</li>
+<li>Không dùng dữ liệu nhạy cảm; có demo CSV sinh tổng hợp.</li>
+<li>Chuẩn bị câu giải thích: “Tối ưu hóa có thể mất thời gian hơn; mục tiêu là tìm cấu hình tốt trên validation, <strong>không hứa tốt nhất trên test</strong>.”</li>
+</ul>
+<h2 id="21-quan-ly-cong-viec-theo-sprint-va-thu-tu-uu-tien">21. Quản lý công việc theo sprint và thứ tự ưu tiên</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="21-quan-ly-cong-viec-theo-sprint-va-thu-tu-uu-tien" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Tasks bắt buộc</th>
+<th>Definition of Done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0 — Audit repo</td>
+<td>Inventory scripts, models, dataset assumptions, optimize semantics</td>
+<td>Sơ đồ dependency + danh sách hardcodes</td>
+</tr>
+<tr>
+<td>S1 — Core</td>
+<td>Data contract, model registry, config DTOs, unit tests</td>
+<td>Test engine với 2 dataset</td>
+</tr>
+<tr>
+<td>S2 — Backend</td>
+<td>Upload, API model catalog, experiment job, error responses</td>
+<td>OpenAPI + test passing</td>
+</tr>
+<tr>
+<td>S3 — Frontend</td>
+<td>Wizard, form validation, upload, polling, metrics</td>
+<td>E2E local demo</td>
+</tr>
+<tr>
+<td>S4 — Optimization</td>
+<td>Off/on, budget, search space, trial history</td>
+<td>Không dùng test để chọn params</td>
+</tr>
+<tr>
+<td>S5 — Packaging</td>
+<td>Dockerfiles, Nginx, Compose, volume, .dockerignore</td>
+<td><code>up --build</code> pass</td>
+</tr>
+<tr>
+<td>S6 — LSTM extension</td>
+<td>chrono split, windows, LSTM adapter, history</td>
+<td>LSTM test với sample series</td>
+</tr>
+<tr>
+<td>S7 — Production</td>
+<td>DB, queue, auth, monitoring, backup, CI</td>
+<td>Restart-resilient + security review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nguyên tắc quản lý:</strong> Chỉ một card được coi là xong khi <strong>code + test + cập nhật README + screenshot/log</strong> cùng tồn tại. Đừng ghi “Frontend 90%” nếu các API quan trọng còn là dữ liệu giả. Review mỗi tuần: done, blocked, next, risks. Giữ một nhánh ổn định <code>main</code>; tạo feature branches ngắn có PR review trước khi merge.</p>
+<h2 id="22-bo-cau-hoi-tu-kiem-tra-kien-thuc">22. Bộ câu hỏi tự kiểm tra kiến thức</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="22-bo-cau-hoi-tu-kiem-tra-kien-thuc" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<details><summary><strong>Câu 1. Vì sao React không import trực tiếp `model.py` để chạy?</strong></summary><p>Browser thực thi JS, còn PyTorch/scikit-learn/Python runtime ở backend. React gọi HTTP API; backend chạy mô hình rồi trả dữ liệu.</p></details>
+<details><summary><strong>Câu 2. TypeScript có bảo đảm CSV upload an toàn không?</strong></summary><p>Không. TS kiểm tra cấu trúc code phía frontend ở compile time; upload cần kiểm tra runtime trên server (size, parsing, schema, content, quota).</p></details>
+<details><summary><strong>Câu 3. Khi nào dùng `useEffect`, khi nào không?</strong></summary><p>Dùng để đồng bộ hệ thống ngoài React như fetch, timer, subscription. Không dùng để tính đơn giản từ state/props vì có thể tính trong render.</p></details>
+<details><summary><strong>Câu 4. Vì sao optimization không được xem test metric?</strong></summary><p>Test dùng ước lượng khả năng tổng quát hóa sau khi cấu hình đã được chọn. Nếu chọn trial dựa trên test, test trở thành validation và kết quả bị lạc quan.</p></details>
+<details><summary><strong>Câu 5. `docker compose down -v` khác `down` thế nào?</strong></summary><p>`down` dừng/xóa service containers/network; `down -v` còn xóa volume được khai báo/attach phù hợp, có thể làm mất dữ liệu người dùng.</p></details>
+<details><summary><strong>Câu 6. Vì sao Nginx gọi `api:8000` nhưng browser gọi `/api`?</strong></summary><p>`api` là tên service trong mạng Docker mà Nginx phân giải. Browser của người dùng không nằm trong mạng Docker, nên gọi cùng host của website với path `/api`, Nginx proxy vào backend.</p></details>
+<details><summary><strong>Câu 7. Vì sao LSTM cần split theo thời gian?</strong></summary><p>Trộn ngẫu nhiên các mốc có thể khiến mô hình/tiền xử lý nhìn vào tương lai rồi dự báo quá khứ. Chronological split mô phỏng dự báo tương lai từ quá khứ và giúp giảm leakage.</p></details>
+<details><summary><strong>Câu 8. “Tắt optimization” chính xác phải làm gì?</strong></summary><p>Train với đúng tham số người dùng đã nhập. Không chạy search hoặc thay tham số ngầm; vẫn có thể dùng validation để báo metric hoặc early stopping nếu đã công khai trong training policy.</p></details>
+<h2 id="23-tai-lieu-chinh-thuc-va-uong-dan-hoc-them">23. Tài liệu chính thức và đường dẫn học thêm</h2><button aria-label="Đánh dấu chương đã học" class="mark-lesson" data-key="23-tai-lieu-chinh-thuc-va-uong-dan-hoc-them" title="Đánh dấu đã học" type="button">✓ Đã học</button>
+<table>
+<thead>
+<tr>
+<th>Chủ đề</th>
+<th>Nguồn</th>
+<th>Học phần nào trước</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React</td>
+<td><a href="https://react.dev/learn" rel="noopener noreferrer" target="_blank">React Learn</a></td>
+<td>Components, JSX, state, state ownership, effects</td>
+</tr>
+<tr>
+<td>React + TS</td>
+<td><a href="https://react.dev/learn/typescript" rel="noopener noreferrer" target="_blank">Using TypeScript – React</a></td>
+<td>Props, Hooks typing</td>
+</tr>
+<tr>
+<td>React Effects</td>
+<td><a href="https://react.dev/reference/react/useEffect" rel="noopener noreferrer" target="_blank">useEffect Reference</a></td>
+<td>Dependencies, cleanup, external synchronization</td>
+</tr>
+<tr>
+<td>TypeScript</td>
+<td><a href="https://www.typescriptlang.org/docs/handbook/intro.html" rel="noopener noreferrer" target="_blank">TypeScript Handbook</a></td>
+<td>Everyday Types → Narrowing → Generics</td>
+</tr>
+<tr>
+<td>Vite</td>
+<td><a href="https://vite.dev/guide/" rel="noopener noreferrer" target="_blank">Getting Started</a></td>
+<td>react-ts template, Node requirements, build</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td><a href="https://docs.docker.com/compose/gettingstarted/" rel="noopener noreferrer" target="_blank">Docker Compose Quickstart</a></td>
+<td>Services, network, volume, build</td>
+</tr>
+<tr>
+<td>Docker image</td>
+<td><a href="https://docs.docker.com/build/building/multi-stage/" rel="noopener noreferrer" target="_blank">Multi-stage builds</a></td>
+<td>Distinguish build stage/runtime</td>
+</tr>
+<tr>
+<td>Docker on Windows</td>
+<td><a href="https://docs.docker.com/desktop/features/wsl/" rel="noopener noreferrer" target="_blank">WSL2 Backend</a></td>
+<td>Docker Desktop + WSL integration</td>
+</tr>
+<tr>
+<td>Docker GPU</td>
+<td><a href="https://docs.docker.com/compose/how-tos/gpu-support/" rel="noopener noreferrer" target="_blank">GPU support in Compose</a></td>
+<td>Only after CPU demo stable</td>
+</tr>
+<tr>
+<td>FastAPI upload</td>
+<td><a href="https://fastapi.tiangolo.com/tutorial/request-files/" rel="noopener noreferrer" target="_blank">Request Files</a></td>
+<td>UploadFile, python-multipart</td>
+</tr>
+<tr>
+<td>FastAPI CORS</td>
+<td><a href="https://fastapi.tiangolo.com/tutorial/cors/" rel="noopener noreferrer" target="_blank">CORS</a></td>
+<td>Origins and local dev</td>
+</tr>
+<tr>
+<td>FastAPI jobs</td>
+<td><a href="https://fastapi.tiangolo.com/tutorial/background-tasks/" rel="noopener noreferrer" target="_blank">Background Tasks</a></td>
+<td>Why heavy jobs need a queue</td>
+</tr>
+<tr>
+<td>Optuna</td>
+<td><a href="https://optuna.readthedocs.io/en/stable/tutorial/" rel="noopener noreferrer" target="_blank">Optuna tutorials</a></td>
+<td>Study, objective, trials</td>
+</tr>
+</tbody>
+</table>
+<div class="notice good"><strong>Lời khuyên cuối:</strong> Đừng bắt đầu bằng việc “viết cả web, LSTM, optimizer, Docker cùng lúc”. Hãy đi đúng thứ tự <strong>ML engine độc lập → FastAPI → React → Docker → LSTM extension → production</strong>. Với hướng này, mỗi tuần đều có một sản phẩm chạy được, lỗi dễ khoanh vùng, và người dùng thật sự có quyền quyết định dataset, model, hyperparameters, có/không optimization.</div>
+
+ </main>
+ <footer class="footer">ML Studio Handbook · Một file HTML độc lập · Code minh họa để bạn đối chiếu và điều chỉnh theo repo thật.</footer>
+</div>
+</div>
+<button id="backtop" class="backtop" aria-label="Về đầu trang">↑</button>
+<script>
+(() => {
+const headings = [{"id": "tu-repo-python-en-configurable-ml-studio", "title": "TỪ REPO PYTHON ĐẾN CONFIGURABLE ML STUDIO", "kind": "h1"}, {"id": "0-buc-tranh-tong-the-va-cach-hoc", "title": "0. Bức tranh tổng thể và cách học", "kind": "h2"}, {"id": "phan-a-hoc-u-kien-thuc-truoc-khi-viet-app", "title": "PHẦN A — HỌC ĐỦ KIẾN THỨC TRƯỚC KHI VIẾT APP", "kind": "h1"}, {"id": "1-ban-chat-cua-web-browser-server-va-http", "title": "1. Bản chất của web: browser, server và HTTP", "kind": "h2"}, {"id": "2-html-css-javascript-toi-thieu-e-buoc-vao-react", "title": "2. HTML/CSS/JavaScript tối thiểu để bước vào React", "kind": "h2"}, {"id": "3-typescript-tu-au-hoc-e-quan-ly-cau-hinh-ml-khong-bi-sai-kieu", "title": "3. TypeScript từ đầu — học để quản lý cấu hình ML không bị sai kiểu", "kind": "h2"}, {"id": "4-react-chuyen-sau-tu-duy-giao-dien-khai-bao", "title": "4. React chuyên sâu: tư duy giao diện khai báo", "kind": "h2"}, {"id": "5-docker-tu-ban-chat-en-trien-khai-that", "title": "5. Docker từ bản chất đến triển khai thật", "kind": "h2"}, {"id": "6-python-web-backend-fastapi-va-pydantic", "title": "6. Python web backend: FastAPI và Pydantic", "kind": "h2"}, {"id": "phan-b-thiet-ke-ml-studio-ung-tu-goc", "title": "PHẦN B — THIẾT KẾ ML STUDIO ĐÚNG TỪ GỐC", "kind": "h1"}, {"id": "7-xac-inh-yeu-cau-pham-vi-va-ieu-kien-nghiem-thu", "title": "7. Xác định yêu cầu, phạm vi và điều kiện nghiệm thu", "kind": "h2"}, {"id": "8-kien-truc-code-va-cach-refactor-repo-python-hien-tai", "title": "8. Kiến trúc code và cách refactor repo Python hiện tại", "kind": "h2"}, {"id": "9-data-pipeline-ong-phan-kho-nhat-khi-bo-dataset-co-inh", "title": "9. Data Pipeline động: phần khó nhất khi bỏ dataset cố định", "kind": "h2"}, {"id": "10-model-registry-hyperparameters-va-tuong-thich-task", "title": "10. Model Registry, hyperparameters và tương thích task", "kind": "h2"}, {"id": "11-optional-optimization-thiet-ke-sao-cho-bat-tat-eu-ung", "title": "11. Optional Optimization: thiết kế sao cho bật/tắt đều đúng", "kind": "h2"}, {"id": "12-ket-qua-anh-gia-tai-lap-va-quan-tri-thi-nghiem", "title": "12. Kết quả, đánh giá, tái lập và quản trị thí nghiệm", "kind": "h2"}, {"id": "phan-c-cam-tay-chi-viec-xay-mvp-chay-uoc", "title": "PHẦN C — CẦM TAY CHỈ VIỆC XÂY MVP CHẠY ĐƯỢC", "kind": "h1"}, {"id": "13-moc-1-chuan-bi-monorepo-va-chay-hai-he-thong-oc-lap", "title": "13. Mốc 1: chuẩn bị monorepo và chạy hai hệ thống độc lập", "kind": "h2"}, {"id": "14-moc-2-xay-backend-toi-gian-nhung-ung-luong", "title": "14. Mốc 2: xây backend tối giản nhưng đúng luồng", "kind": "h2"}, {"id": "15-moc-3-react-frontend-ket-noi-backend-that", "title": "15. Mốc 3: React frontend kết nối backend thật", "kind": "h2"}, {"id": "16-moc-4-ong-goi-toan-bo-bang-docker-compose", "title": "16. Mốc 4: đóng gói toàn bộ bằng Docker Compose", "kind": "h2"}, {"id": "17-moc-5-test-du-lieu-api-ui-va-end-to-end", "title": "17. Mốc 5: test dữ liệu, API, UI và end-to-end", "kind": "h2"}, {"id": "18-moc-6-tich-hop-lstm-optimization-that-tu-repo-cu", "title": "18. Mốc 6: tích hợp LSTM/optimization thật từ repo cũ", "kind": "h2"}, {"id": "19-moc-7-nang-mvp-thanh-ung-dung-su-dung-lau-dai", "title": "19. Mốc 7: nâng MVP thành ứng dụng sử dụng lâu dài", "kind": "h2"}, {"id": "20-moc-8-anh-gia-san-pham-va-trinh-bay-bao-cao", "title": "20. Mốc 8: đánh giá sản phẩm và trình bày báo cáo", "kind": "h2"}, {"id": "21-quan-ly-cong-viec-theo-sprint-va-thu-tu-uu-tien", "title": "21. Quản lý công việc theo sprint và thứ tự ưu tiên", "kind": "h2"}, {"id": "22-bo-cau-hoi-tu-kiem-tra-kien-thuc", "title": "22. Bộ câu hỏi tự kiểm tra kiến thức", "kind": "h2"}, {"id": "23-tai-lieu-chinh-thuc-va-uong-dan-hoc-them", "title": "23. Tài liệu chính thức và đường dẫn học thêm", "kind": "h2"}];
+const sidebar = document.getElementById('side-nav');
+const safeRead = (k,fallback) => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? fallback; } catch { return fallback; } };
+const safeWrite = (k,value) => { try { localStorage.setItem(k,JSON.stringify(value)); } catch {} };
+const KEY='mlstudio-guide-progress-v1';
+const CK='mlstudio-guide-check-v1';
+let done=safeRead(KEY,{}), check=safeRead(CK,{});
+const total=document.querySelectorAll('.mark-lesson').length;
+const navRefs={};
+for (const h of headings) {
+  const a=document.createElement('a');
+  a.href='#'+h.id; a.textContent=h.title;
+  if(h.kind==='h1') {a.className='nav-group';} else {a.className='nav-item';navRefs[h.id]=a;}
+  sidebar.appendChild(a);
+}
+const search=document.getElementById('nav-search');
+const setFilter=()=>{
+  const q=search.value.trim().toLocaleLowerCase('vi'); let visible=0;
+  for(const a of sidebar.querySelectorAll('.nav-item')) {
+    const show=!q || a.textContent.toLocaleLowerCase('vi').includes(q);
+    a.hidden=!show; if(show) visible++;
+  }
+  for(const a of sidebar.querySelectorAll('.nav-group')) a.hidden=!!q;
+  document.getElementById('search-count').textContent=q?`${visible} chương phù hợp`:'';
+};search.addEventListener('input',setFilter);
+function progress(){const count=Object.values(done).filter(Boolean).length;
+  document.getElementById('progress-num').textContent=`${count}/${total}`;
+  document.getElementById('progress-fill').style.width=`${total?count/total*100:0}%`;
+  document.getElementById('hero-progress').textContent=`${count}/${total} chương`;
+}
+for(const btn of document.querySelectorAll('.mark-lesson')){
+  const id=btn.dataset.key;
+  const apply=()=>{btn.classList.toggle('done',!!done[id]);btn.setAttribute('aria-pressed',String(!!done[id]));btn.textContent=done[id]?'✓ Đã học':'○ Đánh dấu đã học';};
+  apply();btn.addEventListener('click',()=>{done[id]=!done[id];safeWrite(KEY,done);apply();progress();});
+}
+for(const cb of document.querySelectorAll('.track-check')){
+  const id=cb.dataset.checkbox;cb.checked=!!check[id];
+  cb.addEventListener('change',()=>{check[id]=cb.checked;safeWrite(CK,check);});
+}
+progress();
+for(const btn of document.querySelectorAll('.copy-code')){
+  btn.addEventListener('click',async()=>{
+    const pre=btn.closest('.code-box')?.querySelector('pre code'); if(!pre)return;
+    try {await navigator.clipboard.writeText(pre.textContent);btn.textContent='✓ Đã sao chép';}
+    catch {const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(pre);selection.removeAllRanges();selection.addRange(range);btn.textContent='Chọn mã để sao chép';}
+    setTimeout(()=>btn.textContent='⧉ Sao chép',1800);
+  });
+}
+const root=document.documentElement;
+const theme=safeRead('mlstudio-theme','light');root.dataset.theme=theme;
+const themeBtn=document.getElementById('theme-btn');
+const showTheme=()=>themeBtn.innerHTML=root.dataset.theme==='dark'?'☀<span class="hide-mobile"> Sáng</span>':'☾<span class="hide-mobile"> Tối</span>';
+showTheme();themeBtn.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';safeWrite('mlstudio-theme',root.dataset.theme);showTheme();});
+const toc=document.getElementById('toc-btn');
+toc.addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+sidebar.addEventListener('click',event=>{if(event.target.closest('a')) document.getElementById('sidebar').classList.remove('open');});
+const top=document.getElementById('backtop');top.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+const updateBar=()=>{const h=document.documentElement;const v=h.scrollHeight-h.clientHeight;
+  document.getElementById('read-bar').style.width=`${v>0?h.scrollTop/v*100:0}%`;
+  top.classList.toggle('show',window.scrollY>500);
+};window.addEventListener('scroll',updateBar,{passive:true});updateBar();
+const observed=document.querySelectorAll('.document h2[id]');
+const observer=new IntersectionObserver(entries=>{
+  for(const e of entries) if(e.isIntersecting){
+    for(const v of Object.values(navRefs))v.classList.remove('current');
+    navRefs[e.target.id]?.classList.add('current');
+  }
+},{rootMargin:'-75px 0px -65% 0px',threshold:0});
+observed.forEach(h=>observer.observe(h));
+})();
+</script>
+</body></html>

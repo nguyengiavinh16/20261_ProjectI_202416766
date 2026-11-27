@@ -1,0 +1,32 @@
+# Cấu hình 1: time series baseline + inventory optimization, KHÔNG dùng LSTM.
+# Dùng với samples/demo_demand.csv; CLI sẽ tự điền dataset_id sau khi upload.
+# Muốn đổi sang Sales, đổi target_column='Sales' và inventory.demand_unit='revenue',
+# rồi điền unit_price (ví dụ giá bán thực tế nếu biết rõ).
+schema_version: '1.0'
+task: time_series_forecasting
+target_column: UnitsSold
+feature_columns: [DayOfWeek, Promo, StateHoliday, Open]
+time_column: Date
+# Data demo có 3 cửa hàng cùng ngày => phải chọn một cửa hàng hoặc tổng hợp trước.
+group_column: Store
+group_value: '1'
+lookback: 30
+horizon: 1
+include_target_history: true
+validation_size: 0.15
+test_size: 0.15
+seed: 42
+model_key: moving_average
+model_params:
+  window: 7
+hyperparameter_search:
+  enabled: false
+  method: random_search
+  trials: 5
+inventory:
+  enabled: true
+  demand_unit: units
+  holding_cost: 1.0
+  stockout_cost: 5.0
+  order_step: 10
+  scenario_count: 50

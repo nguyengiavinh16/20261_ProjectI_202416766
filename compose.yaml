@@ -1,0 +1,24 @@
+# Compose cho local demo: docker compose up --build.
+# backend và frontend chạy cùng mạng nội bộ; volume lưu dữ liệu thí nghiệm.
+# Chưa có auth/TLS, KHÔNG public cổng 8000/8080 lên Internet trực tiếp.
+services:
+  backend:
+    build: ./backend
+    environment:
+      ML_STUDIO_DATA_DIR: /app/runtime_data
+      ML_STUDIO_MAX_UPLOAD_MB: '20'
+      ML_STUDIO_MAX_JOBS: '1'
+    volumes:
+      - ml_studio_data:/app/runtime_data
+    expose:
+      - '8000'
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - '127.0.0.1:8080:80'
+    depends_on:
+      - backend
+    restart: unless-stopped
+volumes:
+  ml_studio_data:

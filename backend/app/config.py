@@ -45,7 +45,7 @@ def get_settings() -> Settings:
     default_data = root / "runtime_data"
     return Settings(
         data_dir=Path(os.environ.get("ML_STUDIO_DATA_DIR", default_data)).resolve(),
-        max_upload_mb=int(os.environ.get("ML_STUDIO_MAX_UPLOAD_MB", "20")),
+        max_upload_mb=int(os.environ.get("ML_STUDIO_MAX_UPLOAD_MB", "100")),
         max_workers=int(os.environ.get("ML_STUDIO_MAX_JOBS", "1")),
         allowed_origins=tuple(
             item.strip() for item in os.environ.get(

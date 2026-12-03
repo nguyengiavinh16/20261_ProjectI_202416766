@@ -36,3 +36,25 @@ def test_api_end_to_end(tmp_path, monkeypatch):
         assert job["result"]["test_metrics"]["rmse"] >= 0
         assert client.get(f"/api/experiments/{job_id}/download/predictions").status_code == 200
         assert client.get(f"/api/experiments/{job_id}/download/unknown").status_code == 404
+
+
+def test_dataset_deletion_guard(tmp_path, monkeypatch):
+    """An unused dataset can be deleted, but experiments keep their input data."""
+    monkeypatch.setenv("ML_STUDIO_DATA_DIR", str(tmp_path / "deletion"))
+    records = pd.DataFrame({"Date": list(range(40)), "Sales": list(range(40)), "Quantity": list(range(40))})
+    content = records.to_csv(index=False).encode()
+    with TestClient(app) as client:
+        first = client.post("/api/datasets", files={"file": ("unused.csv", io.BytesIO(content), "text/csv")})
+        dataset_id = first.json()["id"]
+        assert client.delete(f"/api/datasets/{dataset_id}").status_code == 204
+        assert client.get(f"/api/datasets/{dataset_id}").status_code == 404
+
+        second = client.post("/api/datasets", files={"file": ("used.csv", io.BytesIO(content), "text/csv")})
+        used = second.json()["id"]
+        config = {"name": "Guarded job", "dataset_id": used, "task": "tabular_regression",
+                  "target_column": "Sales", "feature_columns": ["Quantity"],
+                  "model_key": "ridge", "model_params": {"alpha": 1.0}}
+        job = client.post("/api/experiments", json=config)
+        assert job.status_code == 202, job.text
+        assert client.get(f"/api/experiments/{job.json()['experiment_id']}").json()["config"]["name"] == "Guarded job"
+        assert client.delete(f"/api/datasets/{used}").status_code == 409

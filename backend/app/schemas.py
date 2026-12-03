@@ -68,6 +68,7 @@ class InventoryOptions(BaseModel):
 class ExperimentRequest(BaseModel):
     schema_version: Literal["1.0"] = "1.0"
     model_config = ConfigDict(extra="forbid")
+    name: str = Field(default="Untitled experiment", min_length=1, max_length=120)
     dataset_id: str
     task: TaskName
     target_column: str

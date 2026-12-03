@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import uuid
 from datetime import date, datetime
 from pathlib import Path
@@ -135,3 +136,11 @@ class DatasetStore:
             except (OSError, ValueError):
                 continue
         return found
+
+    def delete(self, dataset_id: str) -> None:
+        """Remove an uploaded dataset by verified ID (only if API dependency guard allows it)."""
+        self.get(dataset_id)  # Validate UUID and existence before touching files.
+        folder = self.settings.upload_dir / dataset_id
+        if not folder.is_dir():
+            raise FileNotFoundError("Không tìm thấy dataset.")
+        shutil.rmtree(folder)

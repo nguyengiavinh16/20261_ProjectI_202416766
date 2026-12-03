@@ -58,6 +58,19 @@ def dataset_detail(dataset_id: str, request: Request):
         raise HTTPException(404, str(exc)) from exc
 
 
+@router.delete("/datasets/{dataset_id}", status_code=204)
+def delete_dataset(dataset_id: str, request: Request):
+    """Delete unused uploaded data; preserve inputs needed for reproducibility."""
+    sv = services(request)
+    try:
+        sv.datasets.get(dataset_id)
+        if sv.jobs.uses_dataset(dataset_id):
+            raise HTTPException(409, "Dataset đang được thí nghiệm sử dụng nên không thể xóa.")
+        sv.datasets.delete(dataset_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
 @router.post("/experiments", status_code=202)
 def create_experiment(cfg: ExperimentRequest, request: Request):
     sv = services(request)

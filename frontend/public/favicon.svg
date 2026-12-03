@@ -1,0 +1,13 @@
+<!--
+  Chuc nang: favicon vector nho cho ML Studio dashboard.
+  Co the thay mau gradient va bieu tuong o day de doi brand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#5664df"/><stop offset="1" stop-color="#179b9a"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <g fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 16c-11-3-17 9-11 17-5 9 3 20 13 16 4 4 9 3 9-3V19c0-5-7-7-11-3Z"/>
+    <path d="M37 19c4-9 15-4 14 4M37 31h10M37 42h8M22 27l8 5-6 8M28 18l4 7"/>
+    <circle cx="50" cy="23" r="2" fill="white" stroke="none"/><circle cx="47" cy="31" r="2" fill="white" stroke="none"/><circle cx="45" cy="42" r="2" fill="white" stroke="none"/>
+  </g>
+</svg>

@@ -82,7 +82,7 @@ class JobStore:
             result["result"] = None
         return result
 
-    def list_all(self, limit: int = 25) -> list[dict]:
+    def list_all(self, limit: int = 200) -> list[dict]:
         with self._connection() as con:
             rows = con.execute("SELECT id FROM experiments ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
         return [self.get(row["id"]) for row in rows]
@@ -96,3 +96,9 @@ class JobStore:
         if not path.is_file():
             raise FileNotFoundError("Artifact không tồn tại (có thể job chưa hoàn tất).")
         return path
+
+    def uses_dataset(self, dataset_id: str) -> bool:
+        """Prevent deletion of datasets linked to historical, queued, or running jobs."""
+        with self._connection() as con:
+            rows = con.execute("SELECT config_json FROM experiments").fetchall()
+        return any(json.loads(row["config_json"]).get("dataset_id") == dataset_id for row in rows)

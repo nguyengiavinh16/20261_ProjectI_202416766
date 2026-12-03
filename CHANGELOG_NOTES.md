@@ -1,25 +1,19 @@
-<!-- Nhật ký thiết kế và các bước ưu tiên cho phiên bản tiếp theo; không phải code đang chạy. -->
-# Thiết kế hiện tại và công việc tiếp theo
+# ML Studio v2 — Notes
 
-## Đã hiện thực
+## Đã nâng cấp từ v1
 
-1. Dataset ingestion CSV/XLSX + metadata; one-group chronological forecasting hoặc tabular regression.
-2. Registry model động + params defaults/range/search, thêm plugin không sửa React.
-3. Ridge, RandomForest, ExtraTrees, Naive, SeasonalNaive, MovingAverage, PyTorch LSTM.
-4. Hyperparameter Search **tùy chọn** (random search validation MAE).
-5. Inventory Optimization **tùy chọn** (bootstrap residual validation + integer grid).
-6. FastAPI, SQLite Jobs, ThreadPoolExecutor, artifacts; React+TS UI, Nginx/Docker Compose.
-7. CLI YAML không cần server, Python tests, smoke test và CSV dữ liệu giả lập.
+- Thay màn hình đơn bằng ứng dụng nhiều trang: Dashboard, Datasets, Models, Experiments, Results, Settings.
+- Thêm Wizard 6 bước có validation theo từng bước, local draft và clone config từ lịch sử.
+- Thêm UI kéo-thả dữ liệu, preview/schema/nulls, model catalogue và dynamic hyperparameter form.
+- Thêm kết quả actual/predicted, LSTM loss, random-search history, inventory và artifact links.
+- Thêm so sánh 2 experiments với cảnh báo dataset/target khác nhau.
+- Backend bổ sung `ExperimentRequest.name` và API DELETE /api/datasets/{id} (chỉ xóa file không được experiment dùng).
+- Thêm PowerShell scripts setup/backend/frontend/test; sửa comment requirements thành ASCII để hạn chế pip cp1252.
+- Bổ sung docs/APP_WALKTHROUGH.md và docs/FRONTEND_ARCHITECTURE.md.
 
-## Chưa tích hợp trực tiếp code gốc từ zip dự án
+## Giới hạn và việc cần làm trước khi gọi là production
 
-Repo Rossmann/Inventory trước đây không được gắn trực tiếp vào tiến trình tạo source code này. Pipeline và model trong bundle là **bản hiện thực độc lập**. Để đồng nhất số liệu báo cáo/dự báo, đối chiếu và chuyển từng hàm cũ theo `docs/MIGRATE_OLD_REPO.md`.
-
-## Gợi ý thứ tự phát triển tiếp
-
-1. Kiểm thử frontend thực sự trên máy có npm: `npm install && npm run build`.
-2. Nối code LSTM+inventory cũ, test từng trường hợp Rossmann.
-3. Thêm module feature engineering configurable cho lag, rolling, calendar.
-4. Thêm metrics theo chuỗi/store và so sánh model ở cùng test split.
-5. Bổ sung regression validation, chống leakage và API inference cho model lưu.
-6. Nếu triển khai cho nhiều người: auth, object storage, Redis queue, Celery, sandbox.
+- Chưa có phân quyền/auth, mã hóa truyền dữ liệu TLS, antivirus upload và quota.
+- Backend vẫn chạy job ThreadPool trong một process; restart thì job running bị đánh failed.
+- Chưa có API inference trên dataset mới bằng pretrained model đã lưu.
+- Frontend cần chạy `npm install` và `npm run build` trên máy có internet để xác thực bundle cuối cùng.

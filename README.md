@@ -1,215 +1,152 @@
-<!-- README hướng dẫn bắt đầu dự án, chọn entrypoint, kiểm thử, tùy biến model, giới hạn bảo mật.
-     Đọc file này trước khi sửa backend hoặc frontend. -->
-# Configurable ML Studio — Source code đầy đủ để phát triển tiếp
+# ML Studio v2 — Dashboard + Step-by-step Wizard
 
-**Mục tiêu:** Từ pipeline Rossmann/LSTM + tối ưu tồn kho thành bộ mã nguồn **không phụ thuộc dataset cố định**, người dùng tự chọn cột, task, model, hyperparameters, và có thể **bật/tắt hai bước tối ưu hóa độc lập**. Có CLI để học và kiểm thử trước khi triển khai web.
+> Mã nguồn hoàn chỉnh để **phát triển và chạy thử trên máy cá nhân**: giao diện React/TypeScript nhiều trang, FastAPI, Python ML Registry, quản lý dữ liệu và experiments, Random Search, tối ưu tồn kho và Docker Compose. **Chưa triển khai lên Internet hoặc đóng thành .exe.**
 
-> **Phạm vi đúng:** Đây là **codebase MVP viết mới theo yêu cầu**, chưa phải bản copy/tích hợp tự động từng hàm trong repo cũ. Các thuật toán LSTM và inventory được hiện thực lại theo cùng ý tưởng và có điểm tích hợp rõ ràng. Cần đối chiếu thuật toán, dữ liệu, metric, nghiệp vụ gốc trước khi dùng làm số liệu báo cáo chính thức.
+## 1. Bạn đang nhận được gì?
 
-**Giáo trình lý thuyết đi kèm:** mở `docs/Giao_trinh_React_TypeScript_Docker.html` bằng Chrome/Edge để học HTTP, TypeScript, React, Docker trước khi đọc source.
+- **Dashboard**: số datasets, models, experiments, completed và hoạt động gần đây lấy từ API thật.
+- **Datasets**: kéo-thả CSV/XLSX, chọn, preview dữ liệu, dtype, missing values, sử dụng trong Wizard. Chỉ xóa dataset không được experiment tham chiếu.
+- **Models**: catalogue model Python và mô tả hyperparameters tự động, không hard-code trong React.
+- **Experiments**: lịch sử SQLite, tìm kiếm/lọc status, mở job, xem progress, clone config.
+- **Results**: validation/test metrics, biểu đồ Actual vs Predicted, training history LSTM, inventory, Random Search và tải artifacts; so sánh 2 experiment có cảnh báo khác dataset/target.
+- **Settings**: dark/light theme, polling interval, API status, link tài liệu.
+- **New Experiment**: Wizard 6 bước **Dataset → Prepare → Model → Optimize → Review & Run → Results**.
 
-## 1. Những gì đã có
+Đây là hệ thống **hồi quy và dự báo chuỗi thời gian**. Chưa hỗ trợ chung tất cả loại dữ liệu (ảnh, NLP, classification), chưa có authentication, multi-user permissions hoặc task queue phân tán.
 
-| Thành phần | Đã có trong mã nguồn | Giới hạn cần biết |
-|---|---|---|
-| Dataset | CSV/XLSX upload, metadata, preview, chọn cột; chọn nhóm như `Store=1` | Mặc định 20 MB; phải kiểm tra chất lượng dữ liệu |
-| Task | `tabular_regression`, `time_series_forecasting` | Chưa có classification/multi-series đồng thời |
-| Tabular models | Ridge, Random Forest, Extra Trees | Numeric/categorical imputation + one-hot train-only |
-| Forecast models | Naive, Seasonal Naive, Moving Average, PyTorch LSTM | LSTM forecast theo windows từ quá khứ đã biết |
-| Model parameters | Mỗi plugin có `ModelSpec` / defaults / ranges / search candidates | Params model được hiển thị động qua API |
-| Hyperparameter search | Bật/tắt Random Search theo validation MAE | Không phải Bayesian/Optuna; tối đa 30 trials |
-| **Inventory optimization** | Bật/tắt độc lập; residual bootstrap + Q-grid search | Chỉ có ý nghĩa khi demand đo bằng **units** hoặc quy đổi đáng tin |
-| Experiment tracking | SQLite, job ID/progress, JSON config/result, CSV dự báo, artifact model | Worker một tiến trình; chưa có Redis/Celery |
-| Frontend | React + TypeScript, form động, biểu đồ Recharts, tải artifacts | Chưa có đăng nhập, phân quyền, hoặc môi trường public |
-| Docker | Docker Compose frontend Nginx + backend FastAPI + volume | Docker là lựa chọn sau cùng; không bắt buộc để viết code |
-| CLI | Đọc YAML config và chạy ML trực tiếp không cần web | Phù hợp nhất khi mới phát triển thuật toán |
+## 2. Mở đúng thư mục trong VS Code
 
-## 2. Cách chạy nhanh — nên bắt đầu bằng CLI trước
+Giải nén ZIP, chọn **File → Open Folder** và mở thư mục chứa `frontend/`, `backend/`, `compose.yaml` và `README.md` (không mở riêng `backend/` nếu muốn chạy cả hệ thống).
 
-Cần **Python 3.11 (khuyến nghị)** và Git. Trên Windows PowerShell:
+Cần: **Python 3.11** và **Node.js 22.12+** (hoặc Node 20.19+) cùng npm. Docker Desktop chỉ cần khi muốn đóng gói container. Có kết nối Internet khi cài packages.
+
+### Cách chạy trên Windows (PowerShell VS Code)
+
+Nếu Python đã có trong PATH:
+
+**Terminal 1 — backend** (từ thư mục gốc):
 
 ```powershell
-# Giải nén zip rồi mở terminal ở thư mục configurable-ml-studio
-cd configurable-ml-studio
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend/requirements.txt
-python -m pip install -r backend/requirements-dev.txt
-# Muốn chạy LSTM: cài torch riêng, CPU/GPU theo docs PyTorch.
-python -m pip install -r backend/requirements-lstm.txt
+# Lần đầu: tạo virtual environment + cài backend
+$env:PYTHONUTF8 = '1'
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+# Nếu muốn dùng LSTM:
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-lstm.txt
 
-python scripts/generate_demo_data.py
 cd backend
-python -m app.cli --list-models
-python -m app.cli --data ../samples/demo_demand.csv --config ../configs/forecast_baseline.yaml
-python -m app.cli --data ../samples/demo_demand.csv --config ../configs/forecast_lstm.yaml
-python -m pytest tests -q
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Trên macOS/Linux, dùng `python3.11 -m venv .venv` và `source .venv/bin/activate`. Khi chạy CLI, kết quả nằm ở `backend/runtime_data/experiments/<job-id>/`.
-
-**Tập trung tùy chỉnh trước:** mở `configs/forecast_lstm.yaml`, thử `hidden_size: 64`, `num_layers: 3`, `lookback: 14`, `horizon: 2`, `epochs: 8`; chạy lại và so sánh metrics. Đổi `inventory.enabled` từ `false` sang `true` nếu target là **UnitsSold**.
-
-## 3. Chạy backend và frontend cục bộ (không cần Docker)
-
-### Terminal A: FastAPI
+**Terminal 2 — frontend** (từ thư mục gốc):
 
 ```powershell
-cd configurable-ml-studio
-.\.venv\Scripts\Activate.ps1
-cd backend
-uvicorn app.main:app --reload --port 8000
-```
-
-Vào `http://127.0.0.1:8000/docs` để xem API Swagger. Nếu không cần React, bạn có thể thử upload file và POST config trong docs hoặc chạy smoke test:
-
-```powershell
-# Terminal khác ở thư mục gốc, đã bật venv:
-python scripts/smoke_test.py
-```
-
-### Terminal B: React + TypeScript
-
-Cần **Node.js >=20.19 hoặc >=22.12** (khuyến nghị Node 22 LTS phù hợp với Vite). Nếu Node quá cũ, cập nhật trước.
-
-```powershell
-cd configurable-ml-studio\frontend
+cd frontend
 npm install
 npm run dev
 ```
 
-Mở `http://localhost:5173`. Vite proxy `/api` sang FastAPI `http://127.0.0.1:8000`. Nếu API chưa chạy, form báo lỗi kết nối.
+- Web: **http://localhost:5173**
+- FastAPI Swagger: **http://127.0.0.1:8000/docs**
+- Backend health: **http://127.0.0.1:8000/api/health**
 
-Kiểm tra compile TypeScript và bundle:
+> **Quan trọng:** `http://127.0.0.1:8000/docs` là API Swagger, **không phải** trang Dashboard. Giao diện thật là `http://localhost:5173` khi dùng Vite, hoặc `http://localhost:8080` khi dùng Docker.
+
+PowerShell scripts có sẵn trong `scripts/windows/`:
 
 ```powershell
+# Có thể chạy với ExecutionPolicy Bypass chỉ cho lệnh này:
+powershell -ExecutionPolicy Bypass -File .\scripts\windows\setup.ps1 -WithLstm
+powershell -ExecutionPolicy Bypass -File .\scripts\windows\backend.ps1
+# Mở terminal thứ hai:
+powershell -ExecutionPolicy Bypass -File .\scripts\windows\frontend.ps1
+```
+
+Nếu bạn đã có `.venv`, không cần tạo lại. Cũng không cần `Activate.ps1`: sử dụng trực tiếp `.venv\Scripts\python.exe` giúp tránh lỗi PATH/ExecutionPolicy.
+
+### 3. Test Backend / Frontend
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+..\.venv\Scripts\python.exe -m pytest tests -q
+
+# Terminal khác:
+cd frontend
 npm run build
 ```
 
-## 4. Chạy Docker khi đã lập trình xong
+### 4. Dataset mẫu để thử ngay
 
 ```powershell
-# Docker Desktop + WSL2 phải hoạt động trước:
-docker version
-docker compose version
 # Từ thư mục gốc:
+.\.venv\Scripts\python.exe scripts/generate_demo_data.py
+```
+
+Trong Dashboard mở **Datasets → Upload**, chọn `samples/demo_demand.csv`. Tạo New Experiment và chọn các cột từ file. Có thể thử model baseline trước; LSTM yêu cầu PyTorch và nhiều thời gian hơn. Nếu dữ liệu có nhiều chuỗi Store/SKU, chọn group và group value để tạo một chuỗi.
+
+### 5. Chạy bằng Docker (sau khi local dev thành công)
+
+```powershell
 docker compose up --build
 ```
 
-Mở `http://localhost:8080`. Backend không mở cổng trực tiếp ra ngoài; Nginx proxy `/api`. Volume Docker `ml_studio_data` giữ dữ liệu thí nghiệm. Tắt: `docker compose down` (không dùng `-v` nếu muốn giữ dữ liệu).
+Mở **http://localhost:8080**. Container frontend Nginx proxy `/api` tới FastAPI. Dữ liệu thí nghiệm lưu trong named volume `ml_studio_data`. Dừng bằng `docker compose down`; **đừng dùng `-v` nếu muốn giữ dataset/jobs**. Docker sẽ tải image phụ thuộc internet và bản có PyTorch khá nặng.
 
-## 5. Cấu trúc thư mục và nơi cần sửa
+## 6. Thay model/hyperparameters mà không sửa UI
+
+| Mục tiêu | File cần thay |
+|---|---|
+| Dùng model khác đã có | Chọn trên Wizard hoặc đổi `model_key` trong `configs/*.yaml` |
+| Thay giá trị LSTM epochs, hidden_size, layers | Form Model hoặc `configs/forecast_lstm.yaml` |
+| Thay cấu trúc LSTM | `backend/app/models/lstm.py` |
+| Thêm model mới | Thêm file Python có `@register_model(ModelSpec(...))` trong `backend/app/models/` |
+| Thêm hyperparameter UI mới | Khai báo `ParamSpec` trong `ModelSpec` của Python; UI tự tạo form |
+| Đổi thuật toán tìm tham số | `backend/app/pipeline/search.py` |
+| Đổi thuật toán tối ưu tồn kho | `backend/app/pipeline/inventory.py` |
+| Thêm metric / biểu đồ | `backend/app/pipeline/metrics.py` và `frontend/src/features/results/` |
+| Thay look & feel | `frontend/src/styles/app.css` |
+
+Hướng dẫn chi tiết ở **`docs/ADD_MODEL.md`** và **`docs/APP_WALKTHROUGH.md`**.
+
+## 7. Cấu trúc mới
 
 ```text
 configurable-ml-studio/
-├── README.md                       # Hướng dẫn toàn dự án
-├── ARCHITECTURE.md                 # Quy trình/chống leakage/giới hạn
-├── CHANGELOG_NOTES.md              # Những gì còn thiếu / lộ trình
-├── compose.yaml                    # Docker Compose
-├── configs/
-│   ├── forecast_baseline.yaml      # Config baseline + inventory
-│   ├── forecast_lstm.yaml          # Config LSTM dễ sửa
-│   ├── tabular_ridge.yaml          # Config Ridge + hyperparam search
-│   └── rossmann_store1.example.yaml# Mapping cụ thể từ Rossmann
-├── scripts/
-│   ├── generate_demo_data.py       # CSV giả lập (chỉ để test)
-│   └── smoke_test.py               # Test endpoint thật
-├── samples/demo_demand.csv         # Dataset DEMO, không phải dataset cố định
-├── backend/
-│   ├── requirements*.txt           # Python dependencies
-│   ├── Dockerfile
-│   ├── app/
-│   │   ├── main.py                 # FastAPI startup / lifecycle
-│   │   ├── api/routes.py           # HTTP endpoints
-│   │   ├── cli.py                  # Chạy không cần web
-│   │   ├── config.py               # Env/settings
-│   │   ├── schemas.py              # Data/model configuration contract
-│   │   ├── data_store.py           # Upload, metadata, dataframe loading
-│   │   ├── job_store.py            # SQLite experiment jobs
-│   │   ├── worker.py               # ThreadPool executor
-│   │   ├── models/
-│   │   │   ├── registry.py         # Auto register/metadata/validation
-│   │   │   ├── tabular.py          # Ridge/RandomForest
-│   │   │   ├── extra_trees.py      # Plugin demo - thêm model không sửa API
-│   │   │   ├── baselines.py        # Naive, Seasonal Naive, MA
-│   │   │   └── lstm.py             # Kiến trúc & huấn luyện LSTM
-│   │   └── pipeline/
-│   │       ├── common.py           # Validate column, group, time
-│   │       ├── tabular.py          # Train/val/test + preprocessing
-│   │       ├── timeseries.py       # Chronological split + windows
-│   │       ├── search.py           # Hyperparameter search
-│   │       ├── inventory.py        # Demand -> order quantity Q
-│   │       ├── metrics.py          # MAE/RMSE/R²/WAPE
-│   │       └── engine.py           # Orchestration ML workflow
-│   └── tests/                      # Pytest core + API tests
+├── backend/                  # API, DB, worker, model registry, pipelines, tests
 ├── frontend/
-│   ├── package.json                # npm dependencies
-│   ├── vite.config.ts              # Proxy dev
-│   ├── tsconfig.json               # TS type checking
-│   ├── Dockerfile / nginx.conf     # Build & serve
-│   ├── index.html
-│   └── src/
-│       ├── types.ts                # API type contracts
-│       ├── api/client.ts           # Fetch API duy nhất
-│       ├── App.tsx                  # React orchestration
-│       ├── components/
-│       │   ├── DatasetPanel.tsx
-│       │   ├── ExperimentForm.tsx
-│       │   ├── RunPanel.tsx
-│       │   └── ResultPanel.tsx
-│       ├── main.tsx
-│       └── styles.css
-└── docs/
-    ├── Giao_trinh_React_TypeScript_Docker.html # Tài liệu học chi tiết
-    ├── ADD_MODEL.md                # Thêm model/param vào registry
-    ├── API_CONTRACT.md             # API request/response
-    └── MIGRATE_OLD_REPO.md         # Gắn dự án Rossmann cũ
+│   ├── src/app/              # App router + React context
+│   ├── src/layouts/          # Sidebar/topbar
+│   ├── src/pages/            # Dashboard, Datasets, Models, Experiments, Wizard, Results, Settings
+│   ├── src/features/         # Dataset upload/preview, model params, wizard config, chart/results
+│   ├── src/components/ui/    # UI elements dùng chung
+│   ├── src/services/         # HTTP API client
+│   ├── src/styles/           # Design system responsive/dark mode
+│   ├── Dockerfile
+│   └── nginx.conf
+├── configs/                  # YAML experiments mẫu
+├── scripts/windows/          # Cài/chạy/test cho PowerShell
+├── samples/                  # Demo data
+├── docs/                     # Hướng dẫn sử dụng, kiến trúc, migrate repo cũ
+└── compose.yaml
 ```
 
-## 6. Cách thay model/cấu hình mà ít sửa nhất
+## 8. Lưu ý kỹ thuật
 
-- **Đổi model đã có:** chỉ thay `model_key` và `model_params` trong YAML hoặc form React.
-- **Đổi LSTM:** mở `backend/app/models/lstm.py`, sửa `ForecastNet` hoặc `MODEL_SPEC.params`. UI tự render tham số khai báo mới.
-- **Thêm model hồi quy:** copy `models/extra_trees.py` thành file mới (ví dụ `models/my_model.py`), đăng ký `@register_model(...)`; không cần sửa router/frontend/registry.
-- **Thay baseline forecasting:** sửa/copy callable `models/baselines.py`.
-- **Tối ưu hyperparams:** sửa các `search_values` trong spec; sửa thuật toán tìm kiếm tại `pipeline/search.py`.
-- **Tối ưu tồn kho:** chỉ sửa `pipeline/inventory.py` (cost/sampling/grid) và thêm field trong `schemas.InventoryOptions` nếu cần.
-- **Tiền xử lý/định nghĩa chuỗi:** `pipeline/timeseries.py`; muốn chia train 70/15/15 thay config, không thay code.
-- **Kết quả/metrics:** `pipeline/metrics.py`, `pipeline/engine.py`; cập nhật `frontend/src/types.ts` nếu thay JSON.
-- **UI:** `frontend/src/components/*`, CSS trong `styles.css`.
+- Browser chỉ gửi config; backend **quyết định** validation, preprocessing, train/test split, training và optimization.
+- Time series: dùng train-only preprocessing, validation tuning và holdout test; xem `ARCHITECTURE.md`.
+- Upload giới hạn mặc định **20 MB**, dữ liệu **10–500.000 dòng**; nếu thay giới hạn phải cân nhắc memory/CPU.
+- Nếu gặp `UnicodeDecodeError: cp1252` khi pip đọc requirements, đảm bảo file UTF-8 và thử `$env:PYTHONUTF8='1'` trước khi cài.
+- Backend worker là ThreadPool trong một tiến trình, không hỗ trợ tự resume khi restart, không phù hợp public production.
+- Dữ liệu mô hình dự đoán **không tự động triển khai API inference** cho user cuối. Phần này cần thiết kế thêm nếu muốn dùng model đã train để dự đoán trên file mới mà không train lại.
+- Dự án không có auth/TLS/tenant isolation/virus scanning; **không public trực tiếp lên Internet**.
 
-Đọc chi tiết `docs/ADD_MODEL.md` và `docs/MIGRATE_OLD_REPO.md` trước khi sửa những thành phần lõi.
+## 9. Kiểm thử ở môi trường tạo source
 
-## 7. Quy trình sử dụng trên UI
+- Python backend tests: **11/11 passed** (bao gồm upload → job → download và bảo vệ dataset được sử dụng).
+- Frontend: **24 file TS/TSX được kiểm tra cú pháp bằng TypeScript parser, không có lỗi cú pháp**; `npm install` trong môi trường tạo ZIP bị timeout, nên **chưa xác minh `npm run build` thực sự thành công**. Trên máy của bạn, bắt buộc chạy `npm install` và `npm run build`; gửi log nếu gặp lỗi để sửa.
 
-1. Upload CSV/XLSX và xem preview/cột trống.
-2. Chọn `tabular_regression` hoặc `time_series_forecasting`.
-3. Chọn target, features. Với chuỗi thời gian, thêm `time_column`, group filter nếu có Store/ID; thiết lập `lookback/horizon`.
-4. Chọn một model tương thích task. Input tham số được sinh tự động từ Python registry.
-5. (Tùy chọn) bật `Tìm siêu tham số tự động`: random search bằng **validation**.
-6. (Tùy chọn) bật `Tối ưu tồn kho`: từ forecast và validation residuals, **không dùng test để chọn Q**.
-7. Nhấn chạy; theo dõi job; đọc MAE/RMSE/WAPE, biểu đồ, chi phí tồn kho và tải model/config/predictions.
+---
 
-## 8. Lưu ý kỹ thuật và an toàn
-
-- Chưa có auth, rate limit, multi-user isolation, antivirus, async distributed queue; **chỉ dùng nội bộ máy cá nhân / mạng tin cậy**, không public.
-- Các mô hình hiện là **hồi quy/dự báo**, chưa hỗ trợ classification/text/image.
-- Với nhiều series chung `Date` (nhiều Store), chọn group hoặc chuẩn bị một series duy nhất; duplicate timestamps trong một series sẽ bị báo lỗi.
-- Time-series evaluation hiện là **rolling forecasting với quá khứ thực được cập nhật**, không phải dự đoán nhiều ngày chưa có quan sát. `horizon` thay vị trí target, không tạo lịch dự báo tương lai tự động.
-- Sales là doanh thu, không đồng nghĩa số lượng hàng. Chỉ dùng inventory units khi target là số lượng thực; nếu là tiền cần unit_price có căn cứ.
-- Chỉ load model artifact tin cậy do chính hệ thống tạo; `.joblib` và PyTorch checkpoint có thể không an toàn khi nhận từ người lạ.
-- `--reload` chỉ dùng khi phát triển; job đang chạy sẽ lỗi khi process restart.
-- Docker PyTorch CPU khá nặng; muốn CUDA, cài phiên bản PyTorch theo hướng dẫn chính thức.
-
-## 9. Kiểm thử trước khi phát hành
-
-```powershell
-# Từ backend (trong venv):
-python -m pytest tests -q
-# Từ frontend (sau npm install):
-npm run build
-# Thử API từ root (backend đã khởi động):
-python scripts/smoke_test.py
-```
-
-**Nếu chỉ cần nghiên cứu thuật toán lúc này:** sử dụng `configs/*.yaml` và `python -m app.cli` đã đủ, không cần bật Docker/React.
+Tài liệu này áp dụng cho mã nguồn mới **ML Studio v2 — Dashboard + Wizard**, được nâng cấp từ ZIP gốc. Nếu đã có dự án cũ đang chạy, nên lưu một bản backup rồi giải nén ZIP mới vào thư mục riêng để tránh mất dữ liệu `runtime_data/`.

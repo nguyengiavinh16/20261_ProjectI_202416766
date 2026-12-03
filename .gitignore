@@ -6,6 +6,7 @@ __pycache__/
 venv/
 node_modules/
 dist/
+runtime_data/
 backend/runtime_data/
 *.sqlite3
 .env

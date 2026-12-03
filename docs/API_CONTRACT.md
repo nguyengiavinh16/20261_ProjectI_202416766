@@ -48,3 +48,10 @@ Ví dụ JSON (đã thay `dataset_id` bằng ID trả về từ upload):
 **Cơ chế polling:** `POST` xong lấy `experiment_id`; gọi GET sau mỗi ~1.5 giây đến `completed/failed`. Cấu hình và metrics lưu trên server; UI không tin state cục bộ là nguồn kết quả thực nghiệm.
 
 **Artifact download:** chỉ dùng loại `kind` trong allowlist ở `job_store.py`. CSV dự báo có `actual,predicted,date,row_index,order_quantity` tùy task. LSTM cần cả `model.pt` lẫn `preprocessing.joblib` để tái hiện inference.
+
+## v2 Dashboard + Wizard API additions
+
+- `ExperimentRequest` now accepts optional `name` (1–120 characters, default `Untitled experiment`); it is stored in each experiment's config to display and clone from React.
+- `DELETE /api/datasets/{dataset_id}` returns `204` if the dataset is unused; returns `409` if any experiment references it, or `404` if missing. This intentionally protects reproducibility.
+- Frontend uses relative `/api` to connect locally through Vite proxy or Docker through Nginx. For API schema inspect `http://127.0.0.1:8000/docs`.
+- Dashboard/Results read actual values from `/api/datasets`, `/api/models`, `/api/experiments` and `GET /api/experiments/{id}`. UI does not invent analytics metrics.

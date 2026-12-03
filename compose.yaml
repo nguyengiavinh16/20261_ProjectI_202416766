@@ -6,7 +6,7 @@ services:
     build: ./backend
     environment:
       ML_STUDIO_DATA_DIR: /app/runtime_data
-      ML_STUDIO_MAX_UPLOAD_MB: '20'
+      ML_STUDIO_MAX_UPLOAD_MB: '100'
       ML_STUDIO_MAX_JOBS: '1'
     volumes:
       - ml_studio_data:/app/runtime_data

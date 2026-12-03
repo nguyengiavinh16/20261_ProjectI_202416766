@@ -1,4 +1,2 @@
-# Optional dependency: chỉ cần cài khi chạy adapter PyTorch LSTM.
-# Nếu có GPU, theo hướng dẫn pytorch.org chọn wheel/CUDA phù hợp hệ điều hành.
-# PyTorch CPU được backend Dockerfile cài mặc định cho demo LSTM.
+# Optional LSTM support (PyTorch). Install after core requirements.
 torch>=2.3,<3.0

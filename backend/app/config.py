@@ -6,7 +6,7 @@ Vai trò:
 - Chưa hỗ trợ production nhiều worker; nếu deploy thực tế phải thêm queue và auth.
 
 Chỉnh sửa:
-- Đặt ML_STUDIO_DATA_DIR, ML_STUDIO_MAX_UPLOAD_MB, ML_STUDIO_MAX_JOBS trong .env.
+- Đặt ML_STUDIO_DATA_DIR, ML_STUDIO_MAX_UPLOAD_MB, ML_STUDIO_MAX_XLSX_UPLOAD_MB, ML_STUDIO_MAX_JOBS trong .env.
 - Sửa mặc định tại đây khi muốn thay đổi cho mọi môi trường.
 """
 from __future__ import annotations
@@ -22,6 +22,12 @@ class Settings:
     max_upload_mb: int
     max_workers: int
     allowed_origins: tuple[str, ...]
+    max_xlsx_upload_mb: int = 20
+
+    def max_upload_mb_for(self, filename: str) -> int:
+        if Path(filename).suffix.lower() == ".xlsx":
+            return min(self.max_upload_mb, self.max_xlsx_upload_mb)
+        return self.max_upload_mb
 
     @property
     def upload_dir(self) -> Path:
@@ -46,6 +52,7 @@ def get_settings() -> Settings:
     return Settings(
         data_dir=Path(os.environ.get("ML_STUDIO_DATA_DIR", default_data)).resolve(),
         max_upload_mb=int(os.environ.get("ML_STUDIO_MAX_UPLOAD_MB", "100")),
+        max_xlsx_upload_mb=int(os.environ.get("ML_STUDIO_MAX_XLSX_UPLOAD_MB", "20")),
         max_workers=int(os.environ.get("ML_STUDIO_MAX_JOBS", "1")),
         allowed_origins=tuple(
             item.strip() for item in os.environ.get(

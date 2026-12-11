@@ -136,7 +136,7 @@ configurable-ml-studio/
 
 - Browser chỉ gửi config; backend **quyết định** validation, preprocessing, train/test split, training và optimization.
 - Time series: dùng train-only preprocessing, validation tuning và holdout test; xem `ARCHITECTURE.md`.
-- Upload giới hạn mặc định **20 MB**, dữ liệu **10–500.000 dòng**; nếu thay giới hạn phải cân nhắc memory/CPU.
+- Upload giới hạn mặc định **CSV 100 MB**, **Excel (.xlsx) 20 MB**, dữ liệu **10–500.000 dòng**; nếu thay giới hạn phải cân nhắc memory/CPU.
 - Nếu gặp `UnicodeDecodeError: cp1252` khi pip đọc requirements, đảm bảo file UTF-8 và thử `$env:PYTHONUTF8='1'` trước khi cài.
 - Backend worker là ThreadPool trong một tiến trình, không hỗ trợ tự resume khi restart, không phù hợp public production.
 - Dữ liệu mô hình dự đoán **không tự động triển khai API inference** cho user cuối. Phần này cần thiết kế thêm nếu muốn dùng model đã train để dự đoán trên file mới mà không train lại.

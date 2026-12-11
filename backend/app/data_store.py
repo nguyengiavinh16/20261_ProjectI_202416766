@@ -10,13 +10,14 @@ Lưu ý: prototype nội bộ, không antivirus/multi-user ACL. Không deploy pu
 """
 from __future__ import annotations
 
+import io
 import json
 import re
 import shutil
 import uuid
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 import numpy as np
 import pandas as pd
@@ -24,6 +25,7 @@ import pandas as pd
 from app.config import Settings
 
 ALLOWED_EXTENSIONS = {".csv", ".xlsx"}
+CHUNK_SIZE = 1024 * 1024
 
 
 def json_safe(value: Any) -> Any:
@@ -48,20 +50,32 @@ class DatasetStore:
         settings.initialize()
 
     def save(self, filename: str, payload: bytes) -> dict:
+        return self.save_stream(filename, io.BytesIO(payload))
+
+    def save_stream(self, filename: str, stream: BinaryIO) -> dict:
         safe_name = Path(filename).name
         ext = Path(safe_name).suffix.lower()
         if ext not in ALLOWED_EXTENSIONS:
             raise ValueError("Chỉ chấp nhận .csv hoặc .xlsx.")
-        if not payload:
-            raise ValueError("File trống.")
-        if len(payload) > self.settings.max_upload_mb * 1024 * 1024:
-            raise ValueError(f"File vượt quá {self.settings.max_upload_mb} MB.")
+        limit_mb = self.settings.max_upload_mb_for(safe_name)
+        max_bytes = limit_mb * 1024 * 1024
         dataset_id = uuid.uuid4().hex
         folder = self.settings.upload_dir / dataset_id
         folder.mkdir(parents=True, exist_ok=False)
         filepath = folder / f"source{ext}"
-        filepath.write_bytes(payload)
         try:
+            total = 0
+            with filepath.open("wb") as out:
+                while True:
+                    chunk = stream.read(CHUNK_SIZE)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise ValueError(f"File {ext} vượt quá {limit_mb} MB.")
+                    out.write(chunk)
+            if total == 0:
+                raise ValueError("File trống.")
             df = self._read(filepath)
             if not 10 <= len(df) <= 500000:
                 raise ValueError("Dataset cần 10–500.000 dòng cho phiên bản hiện tại.")
@@ -72,8 +86,7 @@ class DatasetStore:
             meta = self._metadata(dataset_id, safe_name, df)
             (folder / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception:
-            filepath.unlink(missing_ok=True)
-            folder.rmdir()
+            shutil.rmtree(folder, ignore_errors=True)
             raise
         return meta
 

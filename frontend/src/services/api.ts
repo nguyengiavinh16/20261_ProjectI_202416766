@@ -12,7 +12,9 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   if (response.status === 204) return undefined as T;
   const body: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
-    let message = `HTTP ${response.status}`;
+    let message = response.status === 413
+      ? 'File vượt quá giới hạn dung lượng của server (CSV tối đa 100 MB, .xlsx tối đa 20 MB).'
+      : `HTTP ${response.status}`;
     if (body && typeof body === 'object' && 'detail' in body) {
       const detail = (body as {detail: unknown}).detail;
       if (typeof detail === 'string') message = detail;

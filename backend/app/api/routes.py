@@ -33,16 +33,15 @@ def models():
 
 
 @router.post("/datasets", status_code=201)
-async def upload_dataset(request: Request, file: UploadFile = File(...)):
+def upload_dataset(request: Request, file: UploadFile = File(...)):
     sv = services(request)
     try:
-        # Không đọc vô hạn từ untrusted upload.
-        content = await file.read(sv.settings.max_upload_mb * 1024 * 1024 + 1)
-        return sv.datasets.save(file.filename or "unnamed", content)
+        # Stream ra đĩa theo chunk thay vì đọc toàn bộ vào RAM và tránh block event loop.
+        return sv.datasets.save_stream(file.filename or "unnamed", file.file)
     except (ValueError, OSError, UnicodeError) as exc:
         raise HTTPException(400, str(exc)) from exc
     finally:
-        await file.close()
+        file.file.close()
 
 
 @router.get("/datasets")

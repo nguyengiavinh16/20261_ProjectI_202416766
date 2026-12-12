@@ -1,0 +1,806 @@
+% !TEX program = pdflatex
+% ==============================================================================
+% BÁO CÁO KHOA HỌC: HỆ THỐNG ML STUDIO v2 (CONFIGURABLE ML STUDIO)
+% Biên dịch tốt nhất bằng pdfLaTeX (mặc định trên Overleaf) hoặc XeLaTeX.
+% Yêu cầu các gói chuẩn trong TeX Live / MiKTeX: inputenc, fontenc (T5),
+% babel (vietnamese), amsmath, booktabs, tabularx, tikz, hyperref, algorithm.
+% ==============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,positioning,shapes.geometric,calc,fit}
+
+% Thứ tự nạp chuẩn để tránh xung đột anchor giữa float, hyperref và algorithm
+\usepackage{float}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=teal!55!black,
+    urlcolor=blue!60!black,
+    pdftitle={Báo cáo khoa học: Hệ thống ML Studio v2},
+    pdfauthor={Sinh viên thực hiện}
+]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
+
+% Thiết lập khoảng cách dòng và header/footer học thuật
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Báo cáo Project I -- Hệ thống ML Studio v2}}
+\fancyhead[R]{\small\textit{Dự báo chuỗi thời gian \& Tối ưu tồn kho}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Bảng màu nhẹ cho sơ đồ TikZ
+\definecolor{uiBlue}{RGB}{238,242,255}
+\definecolor{uiBorder}{RGB}{79,94,214}
+\definecolor{pipeTeal}{RGB}{229,247,244}
+\definecolor{pipeBorder}{RGB}{14,145,134}
+\definecolor{warnAmber}{RGB}{255,248,225}
+\definecolor{warnBorder}{RGB}{185,120,20}
+\definecolor{grayBox}{RGB}{246,248,252}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==============================================================================
+% TRANG BÌA (TITLE PAGE)
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.8cm}
+    {\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI / TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[0.25cm]
+    {\normalsize \textit{(Chỉnh sửa tên Trường / Khoa và thông tin giảng viên theo quy định của đơn vị)}}\\[1.8cm]
+
+    {\Large\bfseries BÁO CÁO ĐỒ ÁN PROJECT I (2026.1)}\\[0.6cm]
+    \rule{\linewidth}{0.8pt}\\[0.5cm]
+    {\LARGE\bfseries THIẾT KẾ VÀ XÂY DỰNG HỆ THỐNG HỌC MÁY CẤU HÌNH ĐỘNG (ML STUDIO V2) CHO BÀI TOÁN HỒI QUY, DỰ BÁO CHUỖI THỜI GIAN VÀ TỐI ƯU TỒN KHO}\\[0.45cm]
+    \rule{\linewidth}{0.8pt}\\[1.5cm]
+
+    \begin{tabular}{@{}ll@{}}
+        \textbf{Sinh viên thực hiện:} & [Họ và tên sinh viên] \\
+        \textbf{Mã số sinh viên:} & 202416766 \\
+        \textbf{Giảng viên hướng dẫn:} & [Học hàm, học vị, Họ và tên GVHD] \\
+        \textbf{Mã học phần:} & Project I -- Học kỳ 2026.1 \\
+        \textbf{Nền tảng triển khai:} & Python (FastAPI, scikit-learn, PyTorch), React/TypeScript, Docker \\
+    \end{tabular}
+
+    \vfill
+    {\normalsize Hà Nội, tháng 12 năm 2026}
+\end{titlepage}
+
+% ==============================================================================
+% TÓM TẮT (ABSTRACT) & MỤC LỤC
+% ==============================================================================
+\begin{abstract}
+\noindent
+Trong thực tế vận hành doanh nghiệp và bán lẻ, nhu cầu xây dựng các mô hình hồi quy và dự báo chuỗi thời gian thường đòi hỏi phải thử nghiệm lặp lại qua nhiều tập dữ liệu, nhiều họ mô hình (từ các mô hình thống kê cơ sở, học máy truyền thống đến mạng nơ-ron hồi quy sâu) và gắn liền với bài toán ra quyết định đặt hàng tồn kho. Tuy nhiên, các mã nguồn thử nghiệm ban đầu thường bị cố định cứng (hard-coded) vào một bộ dữ liệu duy nhất, dễ mắc lỗi rò rỉ dữ liệu tương lai (data leakage) khi chia tập hoặc chuẩn hóa đặc trưng, và thiếu giao diện trực quan để kiểm soát vòng đời thí nghiệm.
+
+Báo cáo này trình bày thiết kế khoa học và hiện thực hóa hệ thống \textbf{Configurable ML Studio (ML Studio v2)} -- một nền tảng học máy cục bộ theo kiến trúc tách lớp giữa giao diện web React/TypeScript, API FastAPI, cơ chế đăng ký mô hình động (Dynamic Model Registry) và bộ máy xử lý dữ liệu -- huấn luyện -- tối ưu hóa bằng Python. Trọng tâm của nghiên cứu là chuẩn hóa quy trình xử lý dữ liệu chống rò rỉ (train-only imputation/scaling, tách dữ liệu theo trình tự thời gian, cửa sổ trượt nhân quả $j - H - L + 1 \dots j - H$), cùng phương pháp luận tách rời hai nhánh tối ưu hóa độc lập: (i) tìm kiếm siêu tham số ngẫu nhiên (Random Search) trên sai số tập kiểm định $\text{MAE}_{\text{val}}$ và (ii) tối ưu số lượng đặt hàng tồn kho $Q_t^*$ dựa trên tái lấy mẫu phần dư kiểm định (validation residual bootstrap) kết hợp tìm kiếm lưới số nguyên theo hàm chi phí Newsvendor bất đối xứng. Hệ thống đã được kiểm chứng bằng bộ kiểm thử tự động gồm 12 ca kiểm thử tích hợp/đơn vị (bao gồm kiểm chứng bất biến biên cửa sổ và tính độc lập với nhãn kiểm tra) và vận hành thực nghiệm trên dữ liệu nhu cầu bán lẻ đa cửa hàng.
+
+\medskip
+\noindent\textbf{Từ khóa:} Dự báo chuỗi thời gian, Hồi quy dạng bảng, Chống rò rỉ dữ liệu, Cửa sổ trượt nhân quả, LSTM đa biến, Random Search, Tối ưu tồn kho Newsvendor, Model Registry.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% MỤC 1: GIỚI THIỆU (INTRODUCTION)
+% ==============================================================================
+\section{Giới thiệu}
+\label{sec:introduction}
+
+\subsection{Bối cảnh và động lực nghiên cứu}
+\label{subsec:context}
+Dự báo nhu cầu (demand forecasting) và ước lượng các biến liên tục từ dữ liệu dạng bảng là bài toán nền tảng trong khoa học dữ liệu ứng dụng, tác động trực tiếp đến hiệu quả lập kế hoạch cung ứng, điều phối nhân lực và quản trị tồn kho. Trong các dự án nghiên cứu ban đầu (như bài toán dự báo doanh thu chuỗi cửa hàng Rossmann), quy trình xử lý thường được triển khai dưới dạng các tập lệnh Python rời rạc (ví dụ: đọc trực tiếp một tệp CSV cố định, lọc cứng mã cửa hàng \texttt{Store = 1}, gán cứng danh sách cột đặc trưng và siêu tham số). Cách tiếp cận này bộc lộ bốn hạn chế lớn về mặt kỹ thuật và phương pháp luận:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Tính phụ thuộc cứng vào dữ liệu (Dataset Coupling):} Khi chuyển sang tập dữ liệu mới (ví dụ chuyển từ \texttt{Sales} sang \texttt{UnitsSold}, hoặc đổi cấu trúc cột ngày tháng, cột phân nhóm), kỹ sư phải sửa lại mã nguồn đường ống xử lý, làm giảm khả năng tái sử dụng.
+    \item \textbf{Nguy cơ rò rỉ dữ liệu (Data Leakage):} Trong dự báo chuỗi thời gian, việc xáo trộn dữ liệu ngẫu nhiên trước khi chia tập, khớp bộ chuẩn hóa (\texttt{StandardScaler}, bộ điền khuyết \texttt{SimpleImputer}) trên toàn bộ tập dữ liệu, hoặc đưa các biến chỉ biết ở hiện tại/tương lai (như lượng khách hàng \texttt{Customers} trong cùng ngày dự báo) vào cửa sổ đầu vào sẽ tạo ra kết quả đánh giá lạc quan giả tạo nhưng thất bại khi triển khai thực tế~\cite{hyndman2021}.
+    \item \textbf{Thiếu tính nhất quán giữa giao diện và thuật toán:} Nếu biểu mẫu giao diện người dùng (UI) viết cứng các trường siêu tham số cho từng mô hình, mỗi khi bổ sung một thuật toán mới ở tầng học máy đều phải sửa đồng thời cả backend lẫn frontend.
+    \item \textbf{Sự nhầm lẫn giữa tối ưu mô hình và tối ưu quyết định vận hành:} Trong chuỗi cung ứng, việc chọn siêu tham số mô hình dự báo (giảm sai số dự báo) và việc xác định lượng đặt hàng tối ưu $Q$ (giảm tổng chi phí lưu kho và thiếu hàng) là hai bài toán có hàm mục tiêu và miền ràng buộc khác nhau. Nếu dùng trực tiếp giá trị thực tế của tập kiểm tra (holdout test) để hiệu chỉnh ngưỡng đặt hàng hoặc siêu tham số, kết quả đánh giá chi phí sẽ mất tính khách quan.
+\end{enumerate}
+
+Xuất phát từ các vấn đề trên, đề tài này xây dựng hệ thống \textbf{ML Studio v2 (Configurable ML Studio)} nhằm tách biệt hoàn toàn cấu hình thí nghiệm (dữ liệu, nhiệm vụ, mô hình, siêu tham số, tối ưu hóa) ra khỏi mã nguồn thực thi, đồng thời áp đặt các rào cản kỹ thuật và toán học nghiêm ngặt để bảo đảm tính nhân quả và khả năng tái lập thí nghiệm.
+
+\subsection{Phát biểu bài toán}
+\label{subsec:problem_statement}
+Cho một tập dữ liệu quan sát $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$ được người dùng tải lên dưới định dạng CSV hoặc Excel (\texttt{.xlsx}), với $y_i \in \mathbb{R}$ là biến mục tiêu dạng số (numeric target). Hệ thống hỗ trợ giải quyết đồng thời hai lớp bài toán dự đoán chính và một bài toán ra quyết định hậu dự báo:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Bài toán 1 -- Hồi quy dạng bảng (\texttt{tabular\_regression}):} Với tập đặc trưng đầu vào hỗn hợp gồm các cột số và cột phân loại $\mathbf{x}_i \in \mathcal{X}$, tìm hàm dự đoán $f_\theta: \mathcal{X} \to \mathbb{R}$ cực tiểu hóa sai số tổng quát hóa trên phân phối chưa quan sát:
+    \begin{equation}
+        \theta^* = \arg\min_{\theta \in \Theta} \; \mathbb{E}_{(\mathbf{x}, y) \sim \mathcal{P}} \big[ \ell(y, f_\theta(\mathbf{x})) \big],
+    \end{equation}
+    trong đó các mẫu được xem là độc lập điều kiện sau khi phân tách ngẫu nhiên thành tập huấn luyện, tập kiểm định và tập kiểm tra.
+
+    \item \textbf{Bài toán 2 -- Dự báo chuỗi thời gian đa biến có cấu trúc (\texttt{time\_series\_forecasting}):} Cho một chuỗi thời gian đơn lẻ (sau khi lọc theo một thực thể nhóm nếu có và sắp xếp tăng dần theo dấu thời gian $t_0 < t_1 < \dots < t_{n-1}$). Với độ dài cửa sổ nhìn lại (lookback) $L \in \mathbb{Z}_{\ge 2}$ và tầm dự báo (horizon) $H \in \mathbb{Z}_{\ge 1}$, tại mỗi chỉ số mục tiêu $j$, bài toán yêu cầu dự báo giá trị $\hat{y}_j$ chỉ dựa trên thông tin lịch sử tính đến thời điểm $j - H$:
+    \begin{equation}
+        \hat{y}_j = g_\theta\big(\mathbf{z}_{j - H - L + 1}, \dots, \mathbf{z}_{j - H}\big),
+    \end{equation}
+    trong đó $\mathbf{z}_t$ là véc-tơ đặc trưng ngoại sinh tại thời điểm $t$ (có thể kết hợp hoặc không kết hợp với lịch sử biến mục tiêu $y_t$ tùy chọn theo tham số \texttt{include\_target\_history}).
+
+    \item \textbf{Bài toán 3 -- Tối ưu hóa lượng đặt hàng tồn kho (\texttt{inventory\_optimization}):} Áp dụng riêng cho dự báo chuỗi thời gian. Với mỗi ngày $t$ thuộc tập kiểm tra, giả sử nhu cầu thực tế tính theo đơn vị hàng hóa là biến ngẫu nhiên $D_t \ge 0$ và dự báo điểm là $\hat{y}_t$. Cần chọn mức đặt hàng rời rạc $Q_t^* \in \mathcal{G}_t = \{0, \Delta Q, 2\Delta Q, \dots\}$ sao cho tối thiểu hóa kỳ vọng tổng chi phí lưu kho (holding cost) và chi phí thiếu hàng (stockout cost):
+    \begin{equation}
+        Q_t^* = \arg\min_{Q \in \mathcal{G}_t} \; \mathbb{E}_{D_t} \Big[ c_h \max(Q - D_t, 0) + c_s \max(D_t - Q, 0) \Big],
+    \end{equation}
+    với $c_h \ge 0$, $c_s \ge 0$ ($c_h + c_s > 0$) và phân phối bất định của $D_t$ được ước lượng hoàn toàn từ sai số trên tập kiểm định (validation residuals), không sử dụng nhãn tập kiểm tra $y_t^{\text{test}}$.
+\end{enumerate}
+
+\subsection{Mục tiêu nghiên cứu và các đóng góp chính}
+\label{subsec:contributions}
+Mục tiêu của đồ án là thiết kế một nền tảng thử nghiệm học máy đầy đủ từ đầu đến cuối (end-to-end) nhưng gọn nhẹ, minh bạch và dễ mở rộng. Các đóng góp cốt lõi được hiện thực hóa trong mã nguồn bao gồm:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Kiến trúc Model Registry hướng lược đồ (Schema-driven Dynamic Registry):} Sử dụng cơ chế tự động phát hiện (auto-discovery) các mô-đun mô hình thông qua \texttt{@register\_model(ModelSpec)}. Mọi mô hình công bố siêu dữ liệu \texttt{ParamSpec} (kiểu dữ liệu, giá trị mặc định, cận trên/dưới, bước nhảy, không gian tìm kiếm) qua API \texttt{GET /api/models}; giao diện React tự động sinh biểu mẫu cấu hình (\texttt{DynamicParameterForm}) mà không cần viết cứng tên mô hình hay tham số ở frontend.
+    \item \textbf{Đường ống dữ liệu chống rò rỉ được kiểm chứng toán học:} Áp đặt phân tách tập dữ liệu trước khi biến đổi đặc trưng; toàn bộ \texttt{SimpleImputer}, \texttt{StandardScaler}, \texttt{OneHotEncoder} và \texttt{target\_scaler} chỉ được khớp (\texttt{fit}) trên tập huấn luyện (\texttt{train-only}). Ranh giới cửa sổ chuỗi thời gian được chứng minh chặt chẽ nhằm bảo đảm không có nhãn tương lai nào lọt vào cửa sổ đầu vào.
+    \item \textbf{Tích hợp đa dạng họ mô hình từ cơ sở đến học sâu:} Hỗ trợ cả hồi quy bảng (\texttt{Ridge}, \texttt{RandomForest}, \texttt{ExtraTrees}) lẫn dự báo chuỗi thời gian (\texttt{Naive}, \texttt{Seasonal Naive}, \texttt{Moving Average} và mạng \texttt{LSTM} nhiều tầng xây dựng trên PyTorch với dừng sớm và cắt chuẩn gradient).
+    \item \textbf{Phân tách độc lập hai nhánh tối ưu hóa:} Hỗ trợ bật/tắt độc lập giữa Random Search (tối ưu $\theta$ trên validation) và tối ưu tồn kho Newsvendor (tối ưu $Q$ bằng Monte-Carlo residual bootstrap trên validation).
+    \item \textbf{Đảm bảo khả năng tái lập và trải nghiệm nghiên cứu toàn diện:} Mọi thí nghiệm đều lưu lại cấu hình JSON chuẩn hóa bởi Pydantic v2, trạng thái trong SQLite, lịch sử các lần thử tham số, chuỗi loss theo epoch, tệp dự báo CSV và trọng số mô hình (\texttt{.joblib} / \texttt{.pt}). Đồng thời cung cấp giao diện Wizard 6 bước, trình so sánh hai thí nghiệm (có cảnh báo tự động khi khác tập dữ liệu hoặc biến mục tiêu) và giao diện dòng lệnh (CLI) cho chạy hàng loạt với tệp YAML.
+\end{itemize}
+
+\subsection{Phạm vi và giới hạn của hệ thống}
+\label{subsec:scope}
+Theo triết lý trung thực khoa học, hệ thống hiện tại được định vị là nền tảng nghiên cứu và thử nghiệm cục bộ (MVP local-first) với các phạm vi và giới hạn xác định rõ:
+\begin{itemize}[leftmargin=1.5em]
+    \item Chỉ hỗ trợ bài toán hồi quy biến liên tục và dự báo một chuỗi thời gian đơn lẻ tại mỗi lần chạy (với dữ liệu đa chuỗi như nhiều cửa hàng/mã hàng, cần lọc theo \texttt{group\_column} và \texttt{group\_value}). Chưa hỗ trợ phân loại (classification), xử lý ảnh, NLP hoặc mô hình đa chuỗi dùng chung (global multi-series).
+    \item Tác vụ huấn luyện chạy bất đồng bộ thông qua \texttt{ThreadPoolExecutor} nội tiến trình kết hợp SQLite; nếu máy chủ khởi động lại giữa chừng, các tác vụ đang \texttt{queued}/\texttt{running} được đánh dấu \texttt{failed} để tránh treo trạng thái.
+    \item Chưa tích hợp giao diện API suy luận (inference endpoint) độc lập cho dữ liệu tương lai hoàn toàn chưa có nhãn, chưa có tối ưu hóa tồn kho đa kỳ có thời gian chờ giao hàng (lead-time) hoặc giới hạn sức chứa kho.
+    \item Phiên bản hiện tại chưa trang bị xác thực người dùng, mã hóa TLS hay quét mã độc tệp tải lên nên chỉ khuyến nghị vận hành nội bộ.
+\end{itemize}
+
+\subsection{Bố cục báo cáo}
+\label{subsec:organization}
+Phần còn lại của báo cáo được tổ chức như sau: Mục~\ref{sec:architecture} giới thiệu tổng quan kiến trúc phân lớp và luồng dữ liệu toàn hệ thống; Mục~\ref{sec:data_processing} đi sâu phân tích quy trình tiếp nhận, kiểm định, phân chia, tiền xử lý chống rò rỉ và công thức hóa cửa sổ trượt chuỗi thời gian; Mục~\ref{sec:methodology} trình bày chi tiết phương pháp luận mô hình hóa, cơ chế tìm kiếm siêu tham số, thuật toán tối ưu tồn kho và hệ chỉ số đánh giá; Mục~\ref{sec:experiments} báo cáo thiết lập thực nghiệm thực tế, kết quả huấn luyện thu được và bộ kiểm thử tự động; cuối cùng, Mục~\ref{sec:conclusion} tóm tắt kết quả đạt được và đề xuất hướng phát triển tiếp theo.
+
+% ==============================================================================
+% MỤC 2: TỔNG QUAN KIẾN TRÚC HỆ THỐNG (SYSTEM ARCHITECTURE)
+% ==============================================================================
+\section{Tổng quan kiến trúc hệ thống}
+\label{sec:architecture}
+
+Hệ thống ML Studio v2 được tổ chức theo mô hình client--server tách rời nghiệp vụ:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Tầng trình diễn (\texttt{frontend/}):} Xây dựng bằng React 19, TypeScript (chế độ \texttt{strict}) và Vite 7, sử dụng thư viện Recharts để vẽ biểu đồ đường trực quan. Giao diện gồm 7 màn hình chính (\textit{Overview, Datasets, Models, Experiments, Wizard 6 bước, Results, Settings}) được điều phối qua hash router (\texttt{router.tsx}) và quản lý trạng thái tập trung trong \texttt{StudioContext.tsx} (tự động thăm dò trạng thái job mỗi $1.5\text{--}5.0$ giây). Toàn bộ giao tiếp HTTP đi qua \texttt{services/api.ts} với tiền tố \texttt{/api}.
+    \item \textbf{Tầng giao tiếp HTTP \& điều phối tác vụ (\texttt{backend/app/api/}, \texttt{worker.py}, \texttt{job\_store.py}):} Máy chủ FastAPI tiếp nhận yêu cầu REST, xác thực lược đồ qua Pydantic v2 (\texttt{schemas.py}), lưu bản ghi job vào cơ sở dữ liệu SQLite (\texttt{studio.sqlite3}) và đẩy hàm \texttt{run\_experiment()} vào \texttt{ThreadPoolExecutor} để không chặn luồng HTTP. Ngoài ra, tệp \texttt{cli.py} cho phép chạy trực tiếp toàn bộ engine từ dòng lệnh bằng tệp cấu hình YAML.
+    \item \textbf{Tầng dữ liệu \& bộ máy ML (\texttt{data\_store.py}, \texttt{models/}, \texttt{pipeline/}):} Chịu trách nhiệm lưu trữ cô lập từng tập dữ liệu theo UUID, kiểm tra điều kiện toàn vẹn, chia tách tập, tiền xử lý dữ liệu, nạp mô hình từ Model Registry, chạy tìm kiếm siêu tham số, tối ưu tồn kho và xuất hiện vật kết quả (\texttt{result.json}, \texttt{predictions.csv}, \texttt{model.joblib} hoặc \texttt{model.pt}, \texttt{preprocessing.joblib}).
+    \item \textbf{Đóng gói triển khai (\texttt{compose.yaml}):} Sử dụng Docker Compose gồm 2 container: \texttt{backend} (Python 3.11-slim cài PyTorch CPU) và \texttt{frontend} (Nginx 1.27 phục vụ tệp tĩnh và reverse-proxy \texttt{/api/} sang cổng nội bộ 8000), dùng chung volume \texttt{ml\_studio\_data}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    box/.style={rectangle, rounded corners=4pt, draw=#1, fill=#1!10, thick, minimum height=1.0cm, minimum width=2.7cm, align=center, font=\small},
+    dec/.style={diamond, aspect=2.1, draw=warnBorder, fill=warnAmber, thick, align=center, font=\footnotesize, inner sep=2pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+    \node[box=uiBorder] (ui) {React/TS UI\\(Wizard 6 bước / CLI)};
+    \node[box=uiBorder, right=of ui] (api) {FastAPI \texttt{/api}\\(Pydantic v2 Validation)};
+    \node[box=grayBox!50!black, right=of api] (worker) {\texttt{ExperimentWorker}\\(ThreadPool + SQLite)};
+    \node[box=pipeBorder, below=1.0cm of worker] (engine) {\texttt{Experiment Engine}\\(\texttt{pipeline/engine.py})};
+    \node[box=pipeBorder, left=of engine] (prep) {Data Processing\\(Split \& Train-Only Prep)};
+    \node[box=pipeBorder, left=of prep] (reg) {Dynamic Model Registry\\(\texttt{models/registry.py})};
+
+    \node[dec, below=1.0cm of reg] (hpo) {Random\\Search?};
+    \node[box=pipeBorder, right=1.1cm of hpo] (val) {Đánh giá Validation\\($\min \text{MAE}_{\text{val}}$)};
+    \node[box=pipeBorder, right=1.1cm of val] (test) {Dự báo \& Đánh giá\\Holdout Test};
+    \node[dec, below=1.0cm of test] (inv) {Tối ưu\\Tồn kho?};
+    \node[box=warnBorder, left=1.1cm of inv] (qopt) {Bootstrap Residual\\\& Grid Search $Q^*$};
+    \node[box=uiBorder, left=1.1cm of qopt] (art) {Lưu Artifacts\\(\texttt{result.json}, CSV, Model)};
+
+    \draw[arr] (ui) -- node[above, font=\scriptsize]{JSON / Multipart} (api);
+    \draw[arr] (api) -- node[above, font=\scriptsize]{Job UUID} (worker);
+    \draw[arr] (worker) -- (engine);
+    \draw[arr] (engine) -- (prep);
+    \draw[arr] (prep) -- (reg);
+    \draw[arr] (reg) -- (hpo);
+    \draw[arr] (hpo) -- node[above, font=\scriptsize]{Có / Không} (val);
+    \draw[arr] (val) -- (test);
+    \draw[arr] (test) -- (inv);
+    \draw[arr] (inv) -- node[above, font=\scriptsize]{Có} (qopt);
+    \draw[arr] (qopt) -- (art);
+    \draw[arr] (inv.west) |- ++(-0.3, -0.9) -| node[pos=0.25, below, font=\scriptsize]{Không} (art.south);
+    \draw[arr, dashed] (art.north) -- ++(0, 0.35) -| node[pos=0.25, left, font=\scriptsize]{Poll \texttt{GET /experiments/\{id\}}} (ui.south);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc tổng thể và luồng xử lý dữ liệu của hệ thống ML Studio v2.}
+\label{fig:architecture}
+\end{figure}
+
+% ==============================================================================
+% MỤC 3: XỬ LÝ DỮ LIỆU (DATA PROCESSING) -- TRỌNG TÂM 2
+% ==============================================================================
+\section{Xử lý dữ liệu}
+\label{sec:data_processing}
+
+Chất lượng của mọi mô hình hồi quy và dự báo chuỗi thời gian phụ thuộc trực tiếp vào tính sạch sẽ, tính nhân quả và kỷ luật tách biệt thông tin trong khâu chuẩn bị dữ liệu. Trong ML Studio v2, toàn bộ quy trình xử lý dữ liệu được thực thi tại backend nhằm bảo đảm trình duyệt không thể can thiệp hoặc làm sai lệch quy trình thống kê.
+
+\subsection{Tiếp nhận, kiểm định tệp và trích xuất siêu dữ liệu (\texttt{DatasetStore})}
+\label{subsec:data_ingestion}
+Lớp \texttt{DatasetStore} (\texttt{backend/app/data\_store.py}) quản lý vòng đời của dữ liệu đầu vào theo cơ chế cô lập và an toàn bộ nhớ:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Tiếp nhận theo luồng (Chunked Streaming) và giới hạn dung lượng:} Tệp tải lên được đọc theo từng khối $\text{CHUNK\_SIZE} = 1\text{ MB}$ ghi thẳng xuống đĩa thay vì nạp toàn bộ vào RAM. Hệ thống chỉ chấp nhận phần mở rộng \texttt{.csv} (tối đa $100\text{ MB}$ mặc định) và \texttt{.xlsx} (tối đa $20\text{ MB}$ do chi phí giải nén XML của Excel cao hơn). Mọi đường dẫn đầu vào từ client đều bị loại bỏ bằng \texttt{Path(filename).name} và lưu vào thư mục định danh duy nhất UUID 32 ký tự hex (\texttt{runtime\_data/datasets/<uuid>/source.\{csv,xlsx\}}).
+    \item \textbf{Kiểm tra cấu trúc bảng và mã hóa ký tự:} Khi đọc tệp CSV, hệ thống ưu tiên giải mã UTF-8 chuẩn và tự động dự phòng sang \texttt{utf-8-sig} nếu gặp lỗi \texttt{UnicodeDecodeError} (thường thấy ở CSV xuất từ Excel trên Windows). Dữ liệu sau khi đọc phải thỏa mãn đồng thời ba điều kiện:
+    \begin{itemize}
+        \item Số dòng nằm trong khoảng $10 \le n \le 500{,}000$;
+        \item Không có tên cột trùng lặp (\texttt{df.columns.duplicated()});
+        \item Không có tên cột rỗng hoặc không hợp lệ sau khi chuẩn hóa khoảng trắng.
+    \end{itemize}
+    Nếu bất kỳ kiểm tra nào thất bại, thư mục UUID tạm thời sẽ bị dọn dẹp tức thì (\texttt{shutil.rmtree}).
+    \item \textbf{Trích xuất hồ sơ cột (\texttt{meta.json}) và bảo vệ toàn vẹn:} Hệ thống tự động thống kê kiểu dữ liệu (\texttt{dtype}), số lượng giá trị khuyết (\texttt{missing}), tối đa 8 giá trị ví dụ, tối đa 30 giá trị phân biệt phổ biến (\texttt{options}, phục vụ gợi ý bộ lọc nhóm trên Wizard) và 12 dòng xem trước (\texttt{preview}), chuyển đổi an toàn NaN/Inf/Timestamp sang JSON thông qua hàm \texttt{json\_safe()}. Khi người dùng yêu cầu xóa tập dữ liệu (\texttt{DELETE /api/datasets/\{id\}}), \texttt{JobStore.uses\_dataset()} kiểm tra xem có thí nghiệm nào trong lịch sử SQLite tham chiếu tới tập dữ liệu đó hay không; nếu có, API từ chối xóa với mã lỗi HTTP \texttt{409 Conflict} để bảo toàn khả năng tái lập nghiên cứu.
+\end{enumerate}
+
+\subsection{Kiểm định hợp đồng cấu hình và lọc chuỗi (\texttt{ExperimentRequest} \& \texttt{common.py})}
+\label{subsec:schema_validation}
+Trước khi đi vào tính toán ma trận đặc trưng, cấu hình thí nghiệm được kiểm tra hai lớp: phía frontend (\texttt{features/experiments/config.ts}) nhằm phản hồi nhanh cho người dùng, và phía backend bởi mô hình Pydantic v2 \texttt{ExperimentRequest} (\texttt{backend/app/schemas.py}, cấu hình \texttt{extra="forbid"} để từ chối mọi trường lạ). Các ràng buộc toàn vẹn dữ liệu bắt buộc bao gồm:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Ràng buộc tỷ lệ phân chia:} $\rho_{\text{val}} \in [0.05, 0.35]$, $\rho_{\text{test}} \in [0.05, 0.35]$ và $\rho_{\text{val}} + \rho_{\text{test}} < 0.60$, bảo đảm tối thiểu hơn $40\%$ dữ liệu dành cho huấn luyện.
+    \item \textbf{Tính hợp lệ của biến mục tiêu và đặc trưng:} \texttt{target\_column} không được nằm trong \texttt{feature\_columns} (với chuỗi thời gian, việc dùng lịch sử biến mục tiêu được kiểm soát tường minh qua cờ \texttt{include\_target\_history}). Danh sách \texttt{feature\_columns} không chứa cột trùng lặp; bài toán \texttt{tabular\_regression} yêu cầu ít nhất một cột đặc trưng. Khi đọc cột mục tiêu (\texttt{numeric\_target()}), toàn bộ giá trị được ép kiểu số thực và từ chối ngay nếu xuất hiện bất kỳ giá trị \texttt{NaN} hoặc không hữu hạn nào.
+    \item \textbf{Lọc nhóm và sắp xếp thời gian (\texttt{filter\_and\_sort()}):} Nếu người dùng cung cấp cặp (\texttt{group\_column}, \texttt{group\_value}), tập dữ liệu được lọc chính xác về một thực thể đơn lẻ (ví dụ \texttt{Store == "1"}). Đối với \texttt{time\_series\_forecasting}, cột thời gian \texttt{time\_column} bắt buộc phải tồn tại, không được trùng với \texttt{target\_column} hay nằm trong \texttt{feature\_columns}, được phân tích kiểu \texttt{datetime} (từ chối giá trị lỗi), kiểm tra \textbf{không được có dấu thời gian trùng lặp} (tránh nhầm lẫn nhiều cửa hàng/mặt hàng vào cùng một ngày), và được sắp xếp tăng dần bằng thuật toán ổn định (\texttt{sort\_values(..., kind="stable")}).
+\end{itemize}
+
+\subsection{Chiến lược phân chia tập dữ liệu}
+\label{subsec:data_splitting}
+Hệ thống áp dụng hai chiến lược phân chia hoàn toàn khác nhau phù hợp với giả định thống kê của từng nhiệm vụ:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Phân chia ngẫu nhiên cho hồi quy dạng bảng (\texttt{pipeline/tabular.py}):} Yêu cầu $n \ge 40$. Trước tiên tách tập kiểm tra độc lập (holdout test) với tỷ lệ $\rho_{\text{test}}$ bằng \texttt{train\_test\_split} cố định hạt giống \texttt{seed}. Sau đó, từ phần dữ liệu còn lại $(1 - \rho_{\text{test}})$, tiếp tục tách tập kiểm định theo tỷ lệ tương đối:
+    \begin{equation}
+        r_{\text{val}} = \frac{\rho_{\text{val}}}{1 - \rho_{\text{test}}},
+    \end{equation}
+    sao cho kích thước kỳ vọng của tập kiểm định trên toàn bộ dữ liệu đúng bằng $\rho_{\text{val}}$. Ràng buộc $\min(|I_{\text{train}}|, |I_{\text{val}}|, |I_{\text{test}}|) \ge 5$ được kiểm tra để tránh tập đánh giá quá nhỏ.
+
+    \item \textbf{Phân chia theo trình tự thời gian cho dự báo chuỗi (\texttt{pipeline/timeseries.py}):} Không xáo trộn mẫu. Xác định hai điểm cắt chỉ số nguyên trên chuỗi đã sắp xếp có độ dài $n$:
+    \begin{equation}
+        s_{\text{train}} = \lfloor n (1 - \rho_{\text{test}} - \rho_{\text{val}}) \rfloor, \qquad
+        s_{\text{val}} = \lfloor n (1 - \rho_{\text{test}}) \rfloor.
+    \end{equation}
+    Do đó, miền chỉ số $\{0, \dots, s_{\text{train}}-1\}$ thuộc tập huấn luyện, $\{s_{\text{train}}, \dots, s_{\text{val}}-1\}$ thuộc tập kiểm định và $\{s_{\text{val}}, \dots, n-1\}$ thuộc tập kiểm tra. Hệ thống yêu cầu tập huấn luyện phải đủ dài để chứa ít nhất 12 mẫu sau khi trừ cửa sổ nhìn lại và tầm dự báo ($s_{\text{train}} \ge L + H + 12$), đồng thời mỗi phân vùng đều phải có ít nhất $5$ cửa sổ hợp lệ.
+\end{enumerate}
+
+\subsection{Tiền xử lý chỉ trên tập huấn luyện và cơ chế chống rò rỉ dữ liệu}
+\label{subsec:train_only_preprocessing}
+Một nguyên tắc bất biến trong toàn bộ đường ống xử lý của ML Studio v2 là \textit{mọi tham số thống kê phục vụ biến đổi dữ liệu đều chỉ được ước lượng trên phần dữ liệu huấn luyện} (\texttt{fit} trên train, chỉ gọi \texttt{transform} trên validation và test).
+
+Cụ thể, cấu trúc \texttt{ColumnTransformer} của scikit-learn chia các cột đầu vào thành hai luồng xử lý độc lập:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Nhánh đặc trưng số (Numeric Pipeline):} Sử dụng \texttt{SimpleImputer(strategy="median")} để điền giá trị thiếu bằng trung vị của tập train (giúp chống nhiễu ngoại lai tốt hơn trung bình cộng), sau đó chuẩn hóa Z-score bằng \texttt{StandardScaler}:
+    \begin{equation}
+        \tilde{x}_{i,k} = \frac{x_{i,k} - \mu_k^{\text{train}}}{\sigma_k^{\text{train}}},
+    \end{equation}
+    trong đó $\mu_k^{\text{train}}$ và $\sigma_k^{\text{train}}$ lần lượt là trung bình và độ lệch chuẩn mẫu của cột $k$ tính riêng trên tập huấn luyện. Tham số \texttt{keep\_empty\_features=True} bảo đảm không bị sụp đổ kích thước ma trận nếu một cột khuyết toàn bộ ở tập train.
+    \item \textbf{Nhánh đặc trưng phân loại (Categorical Pipeline):} Các cột không phải dạng số (ví dụ \texttt{StateHoliday} mang các giá trị \texttt{"0"}, \texttt{"a"}, \texttt{"b"}, \texttt{"c"}) được điền khuyết bằng hằng số \texttt{"missing"} và mã hóa thành các véc-tơ nhị phân thông qua \texttt{OneHotEncoder(handle\_unknown="ignore", sparse\_output=False)}. Thiết lập \texttt{handle\_unknown="ignore"} rất quan trọng: nếu một nhãn hiếm (ví dụ một ngày lễ đặc biệt) chỉ xuất hiện trong tập kiểm tra mà chưa từng có trong tập huấn luyện, bộ biến đổi sẽ gán véc-tơ $0$ thay vì gây lỗi thực thi.
+    \item \textbf{Chuẩn hóa biến mục tiêu cho LSTM (\texttt{target\_scaler}):} Với mô hình mạng nơ-ron LSTM, biến mục tiêu $y$ cũng được chuẩn hóa bằng \texttt{StandardScaler().fit(values[:split\_train])} nhằm ổn định quá trình lan truyền ngược gradient. Sau khi mạng dự báo giá trị chuẩn hóa $\hat{y}^{\text{scaled}}$, kết quả luôn được biến đổi ngược (\texttt{inverse\_transform}) về thang đo gốc trước khi tính các chỉ số đánh giá (MAE, RMSE, WAPE, $R^2$) và tối ưu tồn kho.
+\end{itemize}
+
+Cần lưu ý điểm khác biệt có chủ đích giữa hai nhiệm vụ: ở \texttt{tabular\_regression}, sau khi đã chọn xong bộ siêu tham số tối ưu trên cặp $(\text{train}, \text{val})$, hàm \texttt{final\_fit\_tabular()} khởi tạo lại một \texttt{Pipeline} mới và khớp trên hợp nhất $\text{train} \cup \text{val}$ trước khi đánh giá một lần duy nhất trên tập holdout test. Ngược lại, ở bài toán chuỗi thời gian dùng LSTM, mô hình giữ nguyên bộ trọng số tốt nhất theo validation MSE mà chưa refit trên $\text{train} \cup \text{val}$ để bảo toàn điểm dừng sớm (early stopping). Tính bất biến chống rò rỉ của bộ tiền xử lý đã được kiểm chứng bằng ca kiểm thử tự động \texttt{test\_preprocessor\_train\_only} (khi cộng thêm $+100{,}000$ vào dữ liệu mục tiêu tương lai, ma trận đầu vào tập huấn luyện \texttt{x\_train} và trung bình \texttt{target\_scaler.mean\_} hoàn toàn không đổi).
+
+\subsection{Xây dựng cửa sổ trượt chuỗi thời gian nhân quả}
+\label{subsec:sliding_window}
+Đối với bài toán \texttt{time\_series\_forecasting}, dữ liệu sau khi tiền xử lý có dạng chuỗi ma trận đặc trưng $\mathbf{Z} \in \mathbb{R}^{n \times d}$ và chuỗi mục tiêu $\mathbf{y} \in \mathbb{R}^{n}$, trong đó $d$ là số chiều sau mã hóa của tập đặc trưng \texttt{names} (gồm \texttt{feature\_columns}, và bổ sung thêm \texttt{target\_column} nếu \texttt{include\_target\_history = true}).
+
+Với độ dài cửa sổ nhìn lại $L \in [2, 365]$ và tầm dự báo $H \in [1, 60]$, tập các chỉ số mục tiêu hợp lệ là:
+\begin{equation}
+    \mathcal{J} = \{ L + H - 1, \; L + H, \; \dots, \; n - 1 \}.
+\end{equation}
+Tại mỗi chỉ số mục tiêu $j \in \mathcal{J}$, mẫu đầu vào ba chiều $\mathbf{X}_j \in \mathbb{R}^{L \times d}$ được cắt từ lát cắt chỉ số $[j - H - L + 1,\; j - H + 1)$ trong Python, tức là bao gồm chính xác $L$ bước thời gian liên tiếp:
+\begin{equation}
+    \mathbf{X}_j =
+    \begin{bmatrix}
+        \mathbf{z}_{j - H - L + 1}^\top \\
+        \mathbf{z}_{j - H - L + 2}^\top \\
+        \vdots \\
+        \mathbf{z}_{j - H}^\top
+    \end{bmatrix} \in \mathbb{R}^{L \times d},
+    \qquad \text{ứng với nhãn mục tiêu } y_j.
+\end{equation}
+
+\textbf{Chứng minh tính nhân quả (Strict Causality):} Do $H \ge 1$ và $L \ge 2$, chỉ số thời gian lớn nhất xuất hiện trong cửa sổ $\mathbf{X}_j$ là $j - H \le j - 1 < j$. Ngay cả ở trường hợp nhỏ nhất ($L=7, H=3$, $j_{\min} = 9$), cửa sổ $\mathbf{X}_9$ chỉ chứa các quan sát tại chỉ số $\{0, 1, \dots, 6\}$, tuyệt đối loại trừ các quan sát tại $\{7, 8, 9\}$. Ví dụ với cấu hình chuẩn $L=30, H=1$, để dự báo ngày $j$, mô hình chỉ được nhìn đoạn $[j-30, j-1]$.
+
+Các chỉ số mục tiêu $j \in \mathcal{J}$ sau đó được phân bổ vào ba tập theo ranh giới $s_{\text{train}}$ và $s_{\text{val}}$:
+\begin{equation}
+    \mathcal{J}_{\text{train}} = \{j \in \mathcal{J} : j < s_{\text{train}}\}, \quad
+    \mathcal{J}_{\text{val}} = \{j \in \mathcal{J} : s_{\text{train}} \le j < s_{\text{val}}\}, \quad
+    \mathcal{J}_{\text{test}} = \{j \in \mathcal{J} : j \ge s_{\text{val}}\}.
+\end{equation}
+Cách phân chia theo \textit{chỉ số mục tiêu} này tương ứng với phương pháp \textit{rolling one-origin-per-step evaluation}: ở các ngày đầu của tập kiểm định hoặc tập kiểm tra, cửa sổ đầu vào $\mathbf{X}_j$ được phép nhìn lại lịch sử thực tế đã quan sát của phân vùng liền trước (vốn đã biết tại thời điểm dự báo), đồng thời tuyệt đối không chứa bất kỳ giá trị tương lai nào. Để tránh tràn bộ nhớ RAM trên máy cá nhân khi tạo tensor $\mathbb{R}^{|\mathcal{J}| \times L \times d}$, hệ thống áp đặt ngưỡng an toàn tối đa $n \le 40{,}000$ dòng đối với LSTM.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small]
+    % Trục thời gian tổng thể
+    \draw[thick] (0,0) -- (14.5,0);
+    \foreach \x/\lbl in {0/$0$, 6.8/$s_{\text{train}}$, 10.4/$s_{\text{val}}$, 14.5/$n-1$} {
+        \draw[thick] (\x, -0.15) -- (\x, 0.15);
+        \node[below=4pt] at (\x, -0.15) {\lbl};
+    }
+
+    % Các vùng Train / Val / Test
+    \fill[pipeTeal] (0, 0.25) rectangle (6.8, 0.75);
+    \draw[pipeBorder] (0, 0.25) rectangle (6.8, 0.75);
+    \node at (3.4, 0.5) {\textbf{Train} (Fit Scaler / Imputer)};
+
+    \fill[uiBlue] (6.8, 0.25) rectangle (10.4, 0.75);
+    \draw[uiBorder] (6.8, 0.25) rectangle (10.4, 0.75);
+    \node at (8.6, 0.5) {\textbf{Validation}};
+
+    \fill[warnAmber] (10.4, 0.25) rectangle (14.5, 0.75);
+    \draw[warnBorder] (10.4, 0.25) rectangle (14.5, 0.75);
+    \node at (12.45, 0.5) {\textbf{Test (Holdout)}};
+
+    % Minh họa một cửa sổ trượt ở đầu tập Test
+    \draw[fill=blue!18, draw=uiBorder, thick] (7.6, -1.35) rectangle (10.3, -0.85);
+    \node at (8.95, -1.1) {Cửa sổ đầu vào $\mathbf{X}_j$ (độ dài $L$)};
+    \node[below=2pt, font=\scriptsize] at (7.6, -1.35) {$j-H-L+1$};
+    \node[below=2pt, font=\scriptsize] at (10.3, -1.35) {$j-H$};
+
+    \draw[<->, thick, draw=warnBorder] (10.3, -1.1) -- (11.5, -1.1);
+    \node[above=1pt, font=\scriptsize, text=warnBorder!90!black] at (10.9, -1.1) {$H$};
+
+    \fill[red!75!black] (11.5, -1.1) circle (3.2pt);
+    \node[right=4pt, font=\footnotesize, text=red!75!black] at (11.5, -1.1) {Nhãn mục tiêu $y_j$ ($j \ge s_{\text{val}}$)};
+
+    \draw[dashed, gray] (11.5, 0) -- (11.5, -1.1);
+\end{tikzpicture}%
+}
+\caption{Minh họa cấu trúc cửa sổ trượt nhân quả $(L, H)$ và ranh giới phân chia chuỗi thời gian theo chỉ số mục tiêu.}
+\label{fig:sliding_window}
+\end{figure}
+
+\subsection{Đặc tả bộ dữ liệu thực nghiệm mẫu và lưu ý chuyển đổi dữ liệu thực tế}
+\label{subsec:demo_dataset}
+Để minh họa và kiểm chứng toàn bộ đường ống mà không phụ thuộc tệp bên ngoài, dự án cung cấp kịch bản \texttt{scripts/generate\_demo\_data.py} sinh bộ dữ liệu chuẩn \texttt{samples/demo\_demand.csv} gồm $750$ dòng ($250$ ngày liên tiếp từ \texttt{2025-01-01}, $3$ cửa hàng \texttt{Store} $\in \{1, 2, 3\}$). Cấu trúc $8$ cột của bộ dữ liệu được tóm tắt trong Bảng~\ref{tab:demo_schema}.
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc các trường dữ liệu trong tập mẫu \texttt{samples/demo\_demand.csv} ($750$ dòng, $0$ giá trị khuyết).}
+\label{tab:demo_schema}
+\small
+\begin{tabularx}{\textwidth}{@{}lllp{4.2cm}Y@{}}
+\toprule
+\textbf{Tên cột} & \textbf{Kiểu} & \textbf{Vai trò} & \textbf{Miền giá trị / Ví dụ} & \textbf{Cơ chế sinh / Ý nghĩa nghiệp vụ} \\
+\midrule
+\texttt{Date} & \texttt{object} & Cột thời gian & \texttt{2025-01-01} $\dots$ \texttt{2025-09-07} & Chuỗi ngày liên tục tần suất ngày (\texttt{freq="D"}). \\
+\texttt{Store} & \texttt{int64} & Cột phân nhóm & $\{1, 2, 3\}$ & Mã cửa hàng; cần lọc một giá trị khi dự báo đơn chuỗi. \\
+\texttt{DayOfWeek} & \texttt{int64} & Đặc trưng & $\{1, \dots, 7\}$ & Thứ trong tuần ($1$: Thứ Hai, $7$: Chủ Nhật). \\
+\texttt{Promo} & \texttt{int64} & Đặc trưng & $\{0, 1\}$ (xác suất $0.25$) & Cờ chạy khuyến mãi trong ngày. \\
+\texttt{StateHoliday} & \texttt{object} & Đặc trưng phân loại & \{\texttt{"a"}, \texttt{"0"}\} & Cờ ngày nghỉ lễ (\texttt{"a"} vào $01/01$, còn lại \texttt{"0"}). \\
+\texttt{Open} & \texttt{int64} & Đặc trưng & $\{0, 1\}$ & Cửa hàng mở cửa ($0$ vào Chủ Nhật \texttt{weekday == 6}). \\
+\texttt{UnitsSold} & \texttt{int64} & Biến mục tiêu & $0, 64, 69, 99, \dots$ & Số lượng sản phẩm bán ra (dùng trực tiếp cho tồn kho). \\
+\texttt{Sales} & \texttt{float64} & Biến mục tiêu & $0.0, 871.57, 1337.03, \dots$ & Doanh thu tiền tệ: $\text{UnitsSold} \times (12 + \text{Store}) \times \mathcal{U}(0.95, 1.05)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong kịch bản sinh dữ liệu, số lượng bán hàng ngày tại cửa hàng $s$ vào ngày thứ $i$ tuân theo mô hình có tính mùa vụ hình sin và tác động khuyến mãi cộng nhiễu Gauss:
+\begin{equation}
+    \text{UnitsSold}_{s,i} = \max\Big(0,\; \text{round}\big(\text{Open}_i \cdot \big(65 + 10s + 9\sin(i/24) + 20\cdot\text{Promo}_{s,i} + \varepsilon_{s,i}\big)\big)\Big),
+\end{equation}
+với $\varepsilon_{s,i} \sim \mathcal{N}(0, 6^2)$. Đồng thời, tài liệu thiết kế (\texttt{docs/MIGRATE\_OLD\_REPO.md}) nhấn mạnh ba nguyên tắc quan trọng khi áp dụng hệ thống lên dữ liệu bán lẻ thực tế (như Rossmann Store Sales): (i) \textit{phân biệt rõ doanh thu (\texttt{Sales}) và sản lượng (\texttt{UnitsSold})}, tuyệt đối không dùng thẳng doanh thu làm đơn vị tồn kho mà thiếu đơn giá chuyển đổi \texttt{unit\_price}; (ii) \textit{loại bỏ biến \texttt{Customers}} khỏi tập đặc trưng nếu số lượng khách chưa được biết trước tại thời điểm dự báo; và (iii) \textit{hỗ trợ mã hóa linh hoạt} biến phân loại \texttt{StateHoliday} với các mức \texttt{0, a, b, c}.
+
+% ==============================================================================
+% MỤC 4: PHƯƠNG PHÁP LUẬN (METHODOLOGY) -- TRỌNG TÂM 3
+% ==============================================================================
+\section{Phương pháp luận}
+\label{sec:methodology}
+
+\subsection{Cơ chế Model Registry động hướng lược đồ}
+\label{subsec:registry}
+Thay vì liệt kê cứng danh sách thuật toán trong mã nguồn điều phối hoặc giao diện, ML Studio v2 thiết kế \texttt{backend/app/models/registry.py} làm nguồn chân lý duy nhất (Single Source of Truth). Khi khởi động, hàm \texttt{load\_builtin\_models()} sử dụng \texttt{pkgutil.iter\_modules()} để tự động quét và nạp toàn bộ tệp Python nằm trong gói \texttt{app/models/}. Mỗi thuật toán khai báo một đối tượng \texttt{ModelSpec} gắn qua decorator \texttt{@register\_model(spec)}:
+\begin{itemize}[leftmargin=1.5em]
+    \item Thông tin định danh: \texttt{key}, \texttt{label}, \texttt{description}, \texttt{task} (\texttt{tabular\_regression} hoặc \texttt{time\_series\_forecasting}), \texttt{family} (\texttt{scikit-learn}, \texttt{baseline}, \texttt{pytorch}).
+    \item Danh sách siêu tham số \texttt{params: list[ParamSpec]}, trong đó mỗi tham số quy định kiểu (\texttt{int}, \texttt{float}, \texttt{bool}, \texttt{choice}), giá trị mặc định, miền ràng buộc (\texttt{min}, \texttt{max}, \texttt{step}, \texttt{choices}) và tập ứng viên tìm kiếm (\texttt{search\_values}).
+\end{itemize}
+Hàm \texttt{validate\_params()} thực hiện kiểm tra nghiêm ngặt kiểu dữ liệu (loại trừ trường hợp \texttt{bool} lọt vào \texttt{int/float} trong Python), miền giá trị và từ chối mọi tham số không nằm trong \texttt{spec.params}. Giao diện React đọc trực tiếp JSON từ \texttt{GET /api/models} để tự động dựng các ô nhập liệu phù hợp.
+
+\subsection{Các mô hình hồi quy dạng bảng}
+\label{subsec:tabular_models}
+Với nhiệm vụ \texttt{tabular\_regression}, sau khi bộ tiền xử lý \texttt{ColumnTransformer} biến đổi ma trận $\mathbf{X}$ thành không gian đặc trưng chuẩn hóa $\tilde{\mathbf{X}} \in \mathbb{R}^{m \times d'}$, hệ thống hiện hỗ trợ ba mô hình thuộc hệ sinh thái scikit-learn:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Ridge Regression (\texttt{ridge}):} Mô hình hồi quy tuyến tính có điều chuẩn $L_2$ nhằm ổn định nghiệm khi các đặc trưng có đa cộng tuyến (thường phát sinh sau mã hóa one-hot)~\cite{hoerl1970}:
+    \begin{equation}
+        \min_{\mathbf{w}, b} \; \sum_{i=1}^{m} \big(y_i - \mathbf{w}^\top \tilde{\mathbf{x}}_i - b\big)^2 + \alpha \|\mathbf{w}\|_2^2,
+    \end{equation}
+    trong đó $\alpha \ge 0$ là hệ số điều chuẩn (mặc định $\alpha = 1.0$).
+
+    \item \textbf{Random Forest Regressor (\texttt{random\_forest}):} Tập hợp $B$ cây hồi quy (\texttt{n\_estimators}) xây dựng bằng lấy mẫu có hoàn lại (bootstrap) và chọn ngẫu nhiên tập con đặc trưng tại mỗi nút phân chia~\cite{breiman2001}. Dự báo cuối là trung bình cộng đầu ra các cây:
+    \begin{equation}
+        \hat{f}_{\text{RF}}(\tilde{\mathbf{x}}) = \frac{1}{B} \sum_{b=1}^{B} T_b(\tilde{\mathbf{x}}),
+    \end{equation}
+    được kiểm soát độ phức tạp qua độ sâu tối đa \texttt{max\_depth} và số mẫu tối thiểu tại lá \texttt{min\_samples\_leaf}.
+
+    \item \textbf{Extra Trees Regressor (\texttt{extra\_trees}):} Thuật toán Extremely Randomized Trees~\cite{geurts2006} được cài đặt trong \texttt{models/extra\_trees.py} như một mô-đun mở rộng mẫu. Khác với Random Forest tìm ngưỡng phân chia tối ưu, Extra Trees chọn ngẫu nhiên các ngưỡng cắt trên tập đặc trưng ứng viên để giảm phương sai và tăng tốc độ huấn luyện.
+\end{enumerate}
+
+Quy trình huấn luyện hai pha cho hồi quy bảng tuân theo giao thức chuẩn trong \texttt{pipeline/tabular.py}: (i) trong pha chọn tham số, các mô hình chỉ được khớp trên \texttt{train\_ids} và chấm điểm trên \texttt{val\_ids}; (ii) sau khi cố định bộ siêu tham số tốt nhất $\theta^*$, hệ thống tiến hành \textit{refit} toàn bộ pipeline trên hợp nhất \texttt{train\_ids} $\cup$ \texttt{val\_ids} rồi mới dự báo một lần duy nhất trên \texttt{test\_ids}.
+
+\subsection{Các mô hình dự báo chuỗi thời gian}
+\label{subsec:ts_models}
+
+\subsubsection{Nhóm mô hình thống kê cơ sở (Baselines)}
+Trong \texttt{backend/app/models/baselines.py}, ba mô hình cơ sở không tham số học (non-parametric/heuristic baselines) đóng vai trò mốc đối chứng chuẩn mực trước khi đánh giá các mô hình học sâu phức tạp hơn~\cite{hyndman2021}. Tại chỉ số mục tiêu $j$ với tầm dự báo $H$:
+\begin{align}
+    \text{\textbf{Naive:}} \quad & \hat{y}_j = y_{j - H}, \\
+    \text{\textbf{Seasonal Naive:}} \quad & \hat{y}_j = y_{j - P} \quad (\text{ràng buộc nhân quả } P \ge H, \; j - P \ge 0), \\
+    \text{\textbf{Moving Average:}} \quad & \hat{y}_j = \frac{1}{W} \sum_{k=0}^{W-1} y_{j - H - k} \quad (\text{ràng buộc } j - H - W + 1 \ge 0),
+\end{align}
+với $P$ là chu kỳ mùa vụ (mặc định $P = 7$ ngày cho dữ liệu bán lẻ theo tuần) và $W$ là kích thước cửa sổ trượt trung bình (mặc định $W = 7$). Điều kiện $P \ge H$ được kiểm tra tường minh để ngăn tình huống chu kỳ ngắn hơn tầm dự báo khiến mô hình vô tình truy cập tương lai.
+
+\subsubsection{Mạng nơ-ron hồi quy sâu LSTM đa biến (\texttt{ForecastNet})}
+Mô hình \texttt{lstm} (\texttt{backend/app/models/lstm.py}) được xây dựng bằng PyTorch nhằm nắm bắt phụ thuộc phi tuyến và động thái dài hạn trên các chuỗi đa biến~\cite{hochreiter1997}. Kiến trúc \texttt{ForecastNet} gồm $M$ tầng LSTM xếp chồng (\texttt{num\_layers} $\in \{1,\dots,4\}$) với kích thước trạng thái ẩn $h$ (\texttt{hidden\_size}), theo sau bởi một lớp chiếu tuyến tính đầu ra.
+
+Tại mỗi bước thời gian $t \in \{1, \dots, L\}$ của cửa sổ đầu vào chuẩn hóa $\mathbf{x}_t \in \mathbb{R}^d$ (ứng với lớp thứ nhất), một khối LSTM cập nhật trạng thái ẩn $\mathbf{h}_t$ và trạng thái ô nhớ $\mathbf{c}_t$ thông qua các cổng quên ($\mathbf{f}_t$), cổng vào ($\mathbf{i}_t$), trạng thái ứng viên ($\tilde{\mathbf{c}}_t$) và cổng ra ($\mathbf{o}_t$):
+\begin{align}
+    \mathbf{f}_t &= \sigma\big(\mathbf{W}_f \mathbf{x}_t + \mathbf{U}_f \mathbf{h}_{t-1} + \mathbf{b}_f\big), \\
+    \mathbf{i}_t &= \sigma\big(\mathbf{W}_i \mathbf{x}_t + \mathbf{U}_i \mathbf{h}_{t-1} + \mathbf{b}_i\big), \\
+    \tilde{\mathbf{c}}_t &= \tanh\big(\mathbf{W}_c \mathbf{x}_t + \mathbf{U}_c \mathbf{h}_{t-1} + \mathbf{b}_c\big), \\
+    \mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t, \\
+    \mathbf{o}_t &= \sigma\big(\mathbf{W}_o \mathbf{x}_t + \mathbf{U}_o \mathbf{h}_{t-1} + \mathbf{b}_o\big), \\
+    \mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t),
+\end{align}
+trong đó $\sigma(\cdot)$ là hàm sigmoid và $\odot$ là phép nhân từng phần tử (Hadamard). Khi $M > 1$, cơ chế Dropout với xác suất $p$ (\texttt{dropout}) được áp dụng giữa các tầng LSTM liên tiếp. Tại bước cuối $t = L$ của tầng trên cùng $M$, véc-tơ $\mathbf{h}_L^{(M)} \in \mathbb{R}^h$ được ánh xạ thành dự báo điểm trên thang chuẩn hóa:
+\begin{equation}
+    \hat{y}_j^{\text{scaled}} = \mathbf{w}_{\text{out}}^\top \mathbf{h}_L^{(M)} + b_{\text{out}}.
+\end{equation}
+
+Quá trình huấn luyện sử dụng hàm mất mát MSE trên tập huấn luyện chuẩn hóa, bộ tối ưu hóa \textbf{Adam}~\cite{kingma2015} với tốc độ học $\eta$, cắt chuẩn gradient $L_2$ theo ngưỡng $c$ (\texttt{gradient\_clip}) để chống bùng nổ gradient, và cơ chế \textbf{dừng sớm (early stopping)}: lưu lại bộ trọng số $\Theta_{\text{best}}$ khi $\text{MSE}_{\text{val}} < \text{best\_loss} - 10^{-7}$; nếu quá \texttt{patience} epoch không cải thiện thì dừng và khôi phục $\Theta_{\text{best}}$ trước khi biến đổi ngược $\hat{y}$ về thang đo gốc. Toàn bộ hạt giống \texttt{np.random.seed(seed)}, \texttt{torch.manual\_seed(seed)} và \texttt{torch.Generator} cho DataLoader được cố định để bảo đảm tính tái lập trên CPU. Quy trình này được mô tả trong Thuật toán~\ref{alg:lstm}.
+
+\begin{algorithm}[H]
+\caption{Huấn luyện mạng LSTM đa biến với Early Stopping (\texttt{models/lstm.py})}
+\label{alg:lstm}
+\begin{algorithmic}[1]
+\Require Dữ liệu cửa sổ $(\mathbf{X}_{\text{train}}, \mathbf{y}_{\text{train}}^{\text{scaled}})$, $(\mathbf{X}_{\text{val}}, \mathbf{y}_{\text{val}}^{\text{scaled}})$, $\mathbf{X}_{\text{test}}$, bộ chuẩn hóa \texttt{target\_scaler}, siêu tham số $(h, M, p, E_{\max}, B, \eta, \text{patience}, c)$, hạt giống \texttt{seed}
+\Ensure Dự báo thang gốc $\hat{\mathbf{y}}_{\text{val}}, \hat{\mathbf{y}}_{\text{test}}$, lịch sử huấn luyện \texttt{history}, trọng số tối ưu $\Theta_{\text{best}}$
+\State Cố định \texttt{seed} cho NumPy, PyTorch và DataLoader; khởi tạo mạng \texttt{ForecastNet}$(d, h, M, p)$
+\State Khởi tạo bộ tối ưu $\text{Adam}(\Theta, \text{lr}=\eta)$, $\text{best\_loss} \gets +\infty$, $\text{wait} \gets 0$
+\For{$\text{epoch} = 1 \dots E_{\max}$}
+    \State Chia $(\mathbf{X}_{\text{train}}, \mathbf{y}_{\text{train}}^{\text{scaled}})$ thành các mini-batch kích thước $B$ (xáo trộn ngẫu nhiên với \texttt{seed})
+    \For{mỗi mini-batch $(\mathbf{x}_b, \mathbf{y}_b)$}
+        \State Tính $\hat{\mathbf{y}}_b \gets \text{ForecastNet}(\mathbf{x}_b)$ và mất mát $\mathcal{L}_b = \frac{1}{|b|}\|\hat{\mathbf{y}}_b - \mathbf{y}_b\|_2^2$
+        \State Lan truyền ngược $\nabla_\Theta \mathcal{L}_b$; cắt chuẩn gradient $\|\nabla_\Theta \mathcal{L}_b\|_2 \le c$; cập nhật $\Theta$ bằng Adam
+    \EndFor
+    \State Đánh giá không gradient trên tập kiểm định: $\mathcal{L}_{\text{val}} = \text{MSE}\big(\text{ForecastNet}(\mathbf{X}_{\text{val}}), \mathbf{y}_{\text{val}}^{\text{scaled}}\big)$
+    \State Ghi $(\text{epoch}, \mathcal{L}_{\text{train}}, \mathcal{L}_{\text{val}})$ vào \texttt{history}
+    \If{$\mathcal{L}_{\text{val}} < \text{best\_loss} - 10^{-7}$}
+        \State $\text{best\_loss} \gets \mathcal{L}_{\text{val}}$; $\Theta_{\text{best}} \gets \text{clone}(\Theta)$; $\text{wait} \gets 0$
+    \Else
+        \State $\text{wait} \gets \text{wait} + 1$
+    \EndIf
+    \If{$\text{wait} \ge \text{patience}$} \textbf{break} \EndIf
+\EndFor
+\State Khôi phục $\Theta \gets \Theta_{\text{best}}$; suy luận $\hat{\mathbf{y}}_{\text{val}}^{\text{scaled}}, \hat{\mathbf{y}}_{\text{test}}^{\text{scaled}}$
+\State Biến đổi ngược: $\hat{\mathbf{y}}_{\text{val}} \gets \texttt{target\_scaler.inverse\_transform}(\hat{\mathbf{y}}_{\text{val}}^{\text{scaled}})$, tương tự cho $\hat{\mathbf{y}}_{\text{test}}$
+\State \Return $\hat{\mathbf{y}}_{\text{val}}, \hat{\mathbf{y}}_{\text{test}}, \text{history}, \Theta_{\text{best}}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Tối ưu hóa siêu tham số (Hyperparameter Optimization)}
+\label{subsec:hpo}
+Nhánh tối ưu hóa siêu tham số (\texttt{pipeline/search.py}) hoạt động độc lập và có thể bật hoặc tắt qua cờ \texttt{hyperparameter\_search.enabled}:
+\begin{itemize}[leftmargin=1.5em]
+    \item Khi \textbf{tắt}: Hệ thống kiểm định và chạy chính xác cấu hình \texttt{model\_params} do người dùng nhập (bổ sung giá trị mặc định cho tham số bỏ trống).
+    \item Khi \textbf{bật}: Sử dụng thuật toán \textbf{Random Search}~\cite{bergstra2012} với số lần thử $T \in [1, 30]$. Lần thử đầu tiên ($k=1$) luôn đánh giá cấu hình gốc của người dùng làm mốc; tối đa $T - 1$ lần thử tiếp theo lấy mẫu ngẫu nhiên không trùng lặp chữ ký tham số từ tập \texttt{search\_values} của từng tham số (cố định bởi \texttt{seed}). Mỗi cấu hình được đánh giá trên tập kiểm định và chọn ra:
+    \begin{equation}
+        \theta^* = \arg\min_{\theta \in \{\theta_1, \dots, \theta_K\}} \; \text{MAE}_{\text{val}}(\theta),
+    \end{equation}
+    trong đó $K \le T$ là số cấu hình phân biệt thực tế đã thử. Bộ nhớ đệm (\texttt{cache}) trong \texttt{engine.py} giúp tránh huấn luyện lại cấu hình trùng khi chuyển từ pha tìm kiếm sang pha đánh giá. Nhãn của tập kiểm tra không bao giờ được sử dụng trong vòng lặp này.
+\end{itemize}
+
+Bảng~\ref{tab:model_catalog} tổng hợp đầy đủ 7 mô hình hiện được đăng ký trong hệ thống cùng không gian siêu tham số tương ứng.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục toàn bộ mô hình trong Python Model Registry và không gian siêu tham số.}
+\label{tab:model_catalog}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llllY@{}}
+\toprule
+\textbf{Model Key} & \textbf{Nhiệm vụ} & \textbf{Họ (Family)} & \textbf{Tham số (Mặc định)} & \textbf{Không gian Random Search} \\
+\midrule
+\texttt{ridge} & \texttt{tabular\_regression} & \texttt{scikit-learn} & \texttt{alpha} ($1.0$) & $\{0.01, 0.1, 1, 10, 100\}$ \\
+\addlinespace[3pt]
+\texttt{random\_forest} & \texttt{tabular\_regression} & \texttt{scikit-learn} &
+\begin{tabular}[t]{@{}l@{}}
+\texttt{n\_estimators} ($100$)\\
+\texttt{max\_depth} ($8$)\\
+\texttt{min\_samples\_leaf} ($1$)
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+$\{50, 100, 200\}$\\
+$\{4, 8, 12, 20\}$\\
+$\{1, 2, 4\}$
+\end{tabular} \\
+\addlinespace[3pt]
+\texttt{extra\_trees} & \texttt{tabular\_regression} & \texttt{scikit-learn} &
+\begin{tabular}[t]{@{}l@{}}
+\texttt{n\_estimators} ($100$)\\
+\texttt{max\_depth} ($8$)
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+$\{50, 100, 200\}$\\
+$\{6, 10, 16\}$
+\end{tabular} \\
+\addlinespace[3pt]
+\texttt{naive} & \texttt{time\_series} & \texttt{baseline} & Không có tham số & Không áp dụng \\
+\texttt{seasonal\_naive} & \texttt{time\_series} & \texttt{baseline} & \texttt{period} ($7$) & $\{7, 14, 28\}$ \\
+\texttt{moving\_average} & \texttt{time\_series} & \texttt{baseline} & \texttt{window} ($7$) & $\{7, 14, 30\}$ \\
+\addlinespace[3pt]
+\texttt{lstm} & \texttt{time\_series} & \texttt{pytorch} &
+\begin{tabular}[t]{@{}l@{}}
+\texttt{hidden\_size} ($32$)\\
+\texttt{num\_layers} ($2$)\\
+\texttt{dropout} ($0.2$)\\
+\texttt{epochs} ($80$)\\
+\texttt{batch\_size} ($32$)\\
+\texttt{learning\_rate} ($0.001$)\\
+\texttt{patience} ($12$)\\
+\texttt{gradient\_clip} ($1.0$)
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+$\{16, 32, 64, 128\}$\\
+$\{1, 2, 3\}$\\
+$\{0.0, 0.2, 0.4\}$\\
+(Cố định theo cấu hình)\\
+$\{16, 32, 64\}$\\
+$\{0.0003, 0.001, 0.003\}$\\
+(Cố định theo cấu hình)\\
+(Cố định theo cấu hình)
+\end{tabular} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tối ưu hóa tồn kho sau dự báo (Post-Forecast Inventory Optimization)}
+\label{subsec:inventory_opt}
+Nhánh tối ưu tồn kho (\texttt{backend/app/pipeline/inventory.py}) chỉ kích hoạt cho bài toán \texttt{time\_series\_forecasting} và chạy hoàn toàn \textit{sau khi} quá trình huấn luyện mô hình dự báo đã kết thúc. Phương pháp được xây dựng dựa trên mô hình Newsvendor cổ điển~\cite{arrow1951} kết hợp tái lấy mẫu phi tham số (bootstrap)~\cite{efron1979} từ phần dư tập kiểm định:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Quy đổi đơn vị nhu cầu:} Đặt hệ số quy đổi $\kappa = p_{\text{unit}}$ nếu \texttt{demand\_unit == "revenue"} (bắt buộc khai báo $p_{\text{unit}} > 0$), và $\kappa = 1$ nếu \texttt{demand\_unit == "units"}. Khi đó, chuỗi sai số trên tập kiểm định và dự báo kiểm tra được quy về đơn vị sản phẩm:
+    \begin{equation}
+        e_i = \frac{y_i^{\text{val}} - \hat{y}_i^{\text{val}}}{\kappa}, \qquad
+        \tilde{f}_t = \max\left(0, \frac{\hat{y}_t^{\text{test}}}{\kappa}\right), \qquad
+        d_t^{\text{real}} = \max\left(0, \frac{y_t^{\text{test}}}{\kappa}\right).
+    \end{equation}
+    \item \textbf{Hàm chi phí bất đối xứng:} Với mức đặt hàng $Q$ và kịch bản nhu cầu $D$, hàm chi phí một ngày được định nghĩa là:
+    \begin{equation}
+        C(Q, D) = c_h \max(Q - D, 0) + c_s \max(D - Q, 0),
+    \end{equation}
+    trong đó $c_h$ là chi phí lưu giữ một đơn vị hàng dư thừa và $c_s$ là chi phí phạt do thiếu hàng trên một đơn vị cầu không được đáp ứng.
+    \item \textbf{Tái lấy mẫu phần dư và tìm kiếm lưới (Grid Search):} Với mỗi ngày $t$ trong tập kiểm tra, bộ tạo số giả ngẫu nhiên (cố định bởi \texttt{seed}) rút có hoàn lại $S \in [10, 500]$ phần dư $\{e_{t,1}^*, \dots, e_{t,S}^*\}$ từ $\{e_i\}_{i \in \mathcal{J}_{\text{val}}}$ để sinh $S$ kịch bản nhu cầu không âm:
+    \begin{equation}
+        D_t^{(s)} = \max\big(0, \; \tilde{f}_t + e_{t,s}^*\big), \qquad s = 1, \dots, S.
+    \end{equation}
+    Xây dựng lưới ứng viên rời rạc theo bước đặt hàng $\Delta Q = \texttt{order\_step} \ge 1$:
+    \begin{equation}
+        \mathcal{G}_t = \big\{ 0, \Delta Q, 2\Delta Q, \dots, (K_t - 1)\Delta Q \big\}, \qquad
+        K_t = \left\lceil \frac{\max\big(\max_s D_t^{(s)}, \tilde{f}_t\big)}{\Delta Q} \right\rceil + 2,
+    \end{equation}
+    với cơ chế bảo vệ $K_t \le 20{,}000$ nhằm tránh bùng nổ bộ nhớ nếu $\Delta Q$ quá nhỏ. Mức đặt hàng tối ưu $Q_t^*$ được chọn bằng cực tiểu hóa chi phí kỳ vọng thực nghiệm:
+    \begin{equation}
+        Q_t^* = \arg\min_{Q \in \mathcal{G}_t} \; \frac{1}{S} \sum_{s=1}^{S} C\big(Q, D_t^{(s)}\big).
+    \end{equation}
+    \item \textbf{Đánh giá hậu quyết định (Post-Decision Evaluation):} Chỉ sau khi $Q_t^*$ đã được khóa cố định, hệ thống mới sử dụng nhu cầu thực tế $d_t^{\text{real}}$ của tập kiểm tra để tính chi phí thực tế tổng hợp (\texttt{realized\_total\_cost}), chi phí lưu kho thực tế, chi phí thiếu hàng thực tế và tỷ lệ ngày thiếu hàng $\frac{1}{N_{\text{test}}}\sum_t \mathbb{I}(d_t^{\text{real}} > Q_t^*)$. Ca kiểm thử \texttt{test\_inventory\_order\_does\_not\_depend\_on\_test\_labels} xác nhận khi thay đổi hoàn toàn $y^{\text{test}}$, dãy quyết định $\{Q_t^*\}$ giữ nguyên tuyệt đối.
+\end{enumerate}
+
+Quy trình thuật toán tối ưu tồn kho được tóm tắt trong Thuật toán~\ref{alg:inventory}.
+
+\begin{algorithm}[H]
+\caption{Tối ưu lượng đặt hàng bằng Bootstrap Residual và Grid Search (\texttt{pipeline/inventory.py})}
+\label{alg:inventory}
+\begin{algorithmic}[1]
+\Require Dự báo & thực tế validation $(\hat{\mathbf{y}}_{\text{val}}, \mathbf{y}_{\text{val}})$, dự báo & thực tế test $(\hat{\mathbf{y}}_{\text{test}}, \mathbf{y}_{\text{test}})$, cấu hình $(c_h, c_s, \Delta Q, S, \kappa)$, hạt giống \texttt{seed}
+\Ensure Chuỗi lượng đặt hàng $\{Q_t^*\}$, tổng chi phí kỳ vọng và các chỉ số chi phí thực tế
+\State Tính tập phần dư validation: $\mathbf{e}_{\text{val}} \gets (\mathbf{y}_{\text{val}} - \hat{\mathbf{y}}_{\text{val}}) / \kappa$
+\State Quy đổi $\tilde{f}_t \gets \max(0, \hat{y}_t^{\text{test}} / \kappa)$ và $d_t^{\text{real}} \gets \max(0, y_t^{\text{test}} / \kappa)$ cho từng bước $t$
+\For{mỗi bước thời gian $t = 1 \dots N_{\text{test}}$}
+    \State Rút ngẫu nhiên có hoàn lại $S$ mẫu $\{e_{t,s}^*\}_{s=1}^S$ từ $\mathbf{e}_{\text{val}}$
+    \State Tạo kịch bản nhu cầu: $D_t^{(s)} \gets \max(0, \tilde{f}_t + e_{t,s}^*)$
+    \State Xác định kích thước lưới $K_t \gets \lceil \max(\max_s D_t^{(s)}, \tilde{f}_t) / \Delta Q \rceil + 2$ (kiểm tra $K_t \le 20{,}000$)
+    \State Lập lưới $\mathcal{G}_t \gets \{k \cdot \Delta Q : k = 0, \dots, K_t - 1\}$
+    \State Tìm $Q_t^* \gets \arg\min_{Q \in \mathcal{G}_t} \frac{1}{S}\sum_{s=1}^{S}\big[c_h\max(Q - D_t^{(s)}, 0) + c_s\max(D_t^{(s)} - Q, 0)\big]$
+    \State Ghi nhận chi phí kỳ vọng tối thiểu và tính chi phí thực tế $C(Q_t^*, d_t^{\text{real}})$
+\EndFor
+\State \Return $\{Q_t^*\}$, tổng chi phí kỳ vọng, tổng chi phí lưu kho/thiếu hàng thực tế và tỷ lệ thiếu hàng
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Hệ chỉ số đánh giá (Evaluation Metrics)}
+\label{subsec:metrics}
+Toàn bộ các mô hình hồi quy và dự báo chuỗi thời gian được đánh giá thống nhất qua hàm \texttt{regression\_metrics()} (\texttt{backend/app/pipeline/metrics.py}) trên thang đo gốc với bốn chỉ số chuẩn:
+\begin{align}
+    \text{MAE} &= \frac{1}{N} \sum_{i=1}^{N} |y_i - \hat{y}_i|, &
+    \text{RMSE} &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2}, \\
+    R^2 &= 1 - \frac{\sum_{i=1}^{N} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{N} (y_i - \bar{y})^2}, &
+    \text{WAPE (\%)} &= \frac{\sum_{i=1}^{N} |y_i - \hat{y}_i|}{\sum_{i=1}^{N} |y_i|} \times 100\%.
+\end{align}
+Để bảo đảm an toàn số học, $R^2$ trả về giá trị khuyết (\texttt{None}) khi $N < 2$, và $\text{WAPE}$ trả về \texttt{None} khi $\sum_{i=1}^{N} |y_i| = 0$ nhằm tránh lỗi chia cho 0 khi toàn bộ chuỗi mục tiêu bằng $0$.
+
+% ==============================================================================
+% MỤC 5: THIẾT LẬP THỰC NGHIỆM VÀ KẾT QUẢ SƠ BỘ
+% ==============================================================================
+\section{Thiết lập thực nghiệm và Kết quả sơ bộ}
+\label{sec:experiments}
+
+\subsection{Thiết lập ca chạy thực nghiệm thực tế trên dữ liệu mẫu}
+\label{subsec:exp_setup}
+Nhằm kiểm chứng hoạt động hoàn chỉnh của pipeline học sâu trong hệ thống, một thí nghiệm thực tế (mã định danh \texttt{e98b4d541bca423287d4ca8426046a1f} trong \texttt{runtime\_data/}) đã được thực thi trên tập dữ liệu \texttt{demo\_demand.csv} ($750$ dòng). Cấu hình cụ thể như sau:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Nhiệm vụ và lọc chuỗi:} \texttt{time\_series\_forecasting}, biến mục tiêu \texttt{UnitsSold}, cột thời gian \texttt{Date}, lọc nhóm \texttt{Store = "1"} (còn lại $n = 250$ ngày).
+    \item \textbf{Đặc trưng đầu vào:} \texttt{DayOfWeek}, \texttt{Promo}, \texttt{StateHoliday}, \texttt{Open}, bật \texttt{include\_target\_history = true}.
+    \item \textbf{Cửa sổ và phân chia:} $L = 30$, $H = 1$, $\rho_{\text{val}} = 0.15$, $\rho_{\text{test}} = 0.15$, $\texttt{seed} = 42$. Tổng số cửa sổ hợp lệ là $250 - 30 = 220$ mẫu, phân bổ chính xác: \textbf{Train = 145}, \textbf{Validation = 37}, \textbf{Test = 38}.
+    \item \textbf{Mô hình LSTM thử nhanh CPU:} \texttt{hidden\_size = 32}, \texttt{num\_layers = 2}, \texttt{dropout = 0.2}, \texttt{epochs = 8}, \texttt{batch\_size = 32}, \texttt{learning\_rate = 0.001}, \texttt{patience = 5}, \texttt{gradient\_clip = 1.0}; tắt Random Search và tắt tối ưu tồn kho để đo hiệu năng gốc của kiến trúc.
+\end{itemize}
+
+\subsection{Kết quả định lượng và diễn biến hội tụ}
+\label{subsec:exp_results}
+Bảng~\ref{tab:lstm_metrics} tổng hợp các chỉ số sai số thu được trên hai phân vùng kiểm định và kiểm tra, trong khi Bảng~\ref{tab:lstm_epochs} ghi nhận quá trình suy giảm hàm mất mát MSE chuẩn hóa qua $8$ epoch huấn luyện được trích xuất trực tiếp từ tệp \texttt{result.json}.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả đánh giá thực tế của mô hình LSTM thử nghiệm nhanh (\texttt{epochs=8}) trên chuỗi \texttt{Store=1} của \texttt{demo\_demand.csv}.}
+\label{tab:lstm_metrics}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Phân vùng dữ liệu} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE (\%)} & \textbf{$R^2$} \\
+\midrule
+Validation ($37$ mẫu) & $21.4836$ & $29.0725$ & $29.31\%$ & $0.0560$ \\
+Test Holdout ($38$ mẫu) & $18.8948$ & $29.2823$ & $29.15\%$ & $0.0351$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Diễn biến hàm mất mát MSE trên không gian chuẩn hóa theo từng epoch của thí nghiệm \texttt{e98b4d54}.}
+\label{tab:lstm_epochs}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+\textbf{Epoch} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} \\
+\midrule
+\textbf{Train MSE} & $1.0165$ & $1.0076$ & $1.0024$ & $0.9967$ & $0.9912$ & $0.9821$ & $0.9723$ & $0.9606$ \\
+\textbf{Validation MSE} & $0.9494$ & $0.9480$ & $0.9449$ & $0.9410$ & $0.9354$ & $0.9268$ & $0.9124$ & $0.8906$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích khoa học từ kết quả thu được:}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textit{Xu hướng hội tụ:} Cả $\text{MSE}_{\text{train}}$ và $\text{MSE}_{\text{val}}$ đều giảm đơn điệu liên tục từ epoch 1 ($1.0165 / 0.9494$) xuống epoch 8 ($0.9606 / 0.8906$) mà chưa kích hoạt dừng sớm (\texttt{patience = 5}). Điều này chứng tỏ cấu hình thử nhanh $8$ epoch với tốc độ học $0.001$ trên tập train nhỏ ($145$ cửa sổ) đang ở trạng thái \textit{chưa hội tụ đủ (underfitting)}, giải thích cho giá trị $R^2$ còn thấp ($0.0351$) và WAPE khoảng $29.15\%$.
+    \item \textit{Hiện tượng ngày đóng cửa (\texttt{Open = 0}):} Quan sát tệp dự báo sinh ra cho thấy vào các ngày Chủ Nhật (ví dụ \texttt{2025-08-03}), giá trị thực tế bằng $0.0$ nhưng mô hình LSTM thiếu số lượng epoch vẫn dự báo quanh mức trung bình tuần ($\approx 67.56$). Kết quả thực nghiệm này minh họa rõ vai trò thiết yếu của việc tăng số epoch huấn luyện (ví dụ $50\text{--}80$ epoch như trong \texttt{configs/rossmann\_store1.example.yaml}), bật Random Search để dò \texttt{learning\_rate} / \texttt{hidden\_size} và luôn đối chiếu với các mô hình baseline theo chu kỳ tuần như \texttt{seasonal\_naive} ($P=7$) trước khi kết luận mô hình học sâu có vượt trội hay không.
+\end{itemize}
+
+\subsection{Kiểm chứng hệ thống bằng bộ kiểm thử tự động (\texttt{backend/tests/})}
+\label{subsec:automated_tests}
+Bên cạnh ca chạy thực nghiệm, tính đúng đắn về mặt kỹ thuật và toán học của hệ thống được bảo vệ bởi bộ kiểm thử \texttt{pytest} gồm $12$ hàm kiểm thử phân bố trên $5$ tệp độc lập (dùng các fixture cô lập tại \texttt{conftest.py}, không chạm vào \texttt{runtime\_data/} thật), được tóm tắt trong Bảng~\ref{tab:test_suite}.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp bộ kiểm thử tự động xác minh các tính chất lõi của ML Studio v2.}
+\label{tab:test_suite}
+\small
+\begin{tabularx}{\textwidth}{@{}lclY@{}}
+\toprule
+\textbf{Tệp kiểm thử} & \textbf{Số ca} & \textbf{Nhóm chức năng} & \textbf{Tính chất khoa học / kỹ thuật được kiểm chứng} \\
+\midrule
+\texttt{test\_api.py} & $3$ & Tích hợp HTTP API & Luồng tải dữ liệu $\to$ tạo job $\to$ hoàn tất $\to$ tải CSV; chặn xóa dataset đang gắn job (HTTP 409); giới hạn dung lượng riêng cho CSV vs XLSX. \\
+\texttt{test\_engine.py} & $4$ & Lõi Engine & Chạy \texttt{tabular\_regression}, chạy dự báo kèm Random Search + Inventory; chứng minh \texttt{ColumnTransformer} \& \texttt{target\_scaler} bất biến khi thay đổi dữ liệu tương lai; chạy thử LSTM xuất \texttt{model.pt}. \\
+\texttt{test\_sequence\_boundaries.py} & $1$ & Ranh giới chuỗi & Xác minh với $L=7, H=3$, cửa sổ đầu tiên chỉ dùng chỉ số $0\dots 6$ cho nhãn $9$, đồng thời $\max(\mathcal{J}_{\text{train}}) < \min(\mathcal{J}_{\text{val}})$ và $\max(\mathcal{J}_{\text{val}}) < \min(\mathcal{J}_{\text{test}})$. \\
+\texttt{test\_inventory.py} & $2$ & Tối ưu tồn kho & Chứng minh dãy quyết định $\{Q_t^*\}$ không đổi khi biến thiên hoàn toàn $\mathbf{y}_{\text{test}}$; bắt buộc có \texttt{unit\_price} khi đơn vị là \texttt{revenue}. \\
+\texttt{test\_registry.py} & $2$ & Model Registry & Kiểm tra auto-discovery đủ các mô hình đăng ký, áp dụng tham số mặc định và từ chối tham số lạ hoặc vượt cận. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% MỤC 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% ==============================================================================
+\section{Kết luận và Hướng phát triển}
+\label{sec:conclusion}
+
+\subsection{Kết luận}
+\label{subsec:conclusion_summary}
+Đồ án đã thiết kế và hoàn thiện hệ thống \textbf{Configurable ML Studio (ML Studio v2)} đáp ứng trọn vẹn mục tiêu xây dựng một môi trường nghiên cứu học máy cấu hình động, minh bạch và chống rò rỉ dữ liệu. Về mặt kỹ thuật phần mềm, kiến trúc tách lớp React/TypeScript -- FastAPI -- Python Model Registry giúp mở rộng thêm thuật toán mới mà không cần chỉnh sửa giao diện hay API. Về mặt phương pháp luận khoa học, hệ thống thực thi chặt chẽ nguyên tắc tiền xử lý chỉ trên tập huấn luyện, xây dựng cửa sổ trượt nhân quả cho chuỗi thời gian và tách bạch rạch ròi giữa tối ưu siêu tham số trên tập kiểm định với bài toán tối ưu hóa quyết định tồn kho bằng residual bootstrap. Toàn bộ hiện vật thí nghiệm, cấu hình và bộ kiểm thử tự động tạo nền tảng vững chắc cho quá trình nghiên cứu và kiểm chứng mô hình có khả năng tái lập cao.
+
+\subsection{Hướng phát triển}
+\label{subsec:future_work}
+Dựa trên các giới hạn đã nhận diện ở Mục~\ref{subsec:scope}, hệ thống có thể được nâng cấp theo năm hướng ưu tiên sau:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Hỗ trợ dự báo đa chuỗi đồng thời (Global Multi-Series Forecasting):} Bổ sung cơ chế phân chia nhận biết nhóm (group-aware chronological split) và học biểu diễn chung qua nhúng thực thể (entity embeddings) hoặc các mô hình gradient boosting trên đặc trưng trễ để huấn luyện cùng lúc nhiều cửa hàng/mã hàng.
+    \item \textbf{Cổng suy luận cho mô hình đã lưu (Inference Serving API):} Tận dụng tệp \texttt{model.pt}, \texttt{model.joblib} và \texttt{preprocessing.joblib} đã lưu để cung cấp endpoint dự báo trực tiếp trên dữ liệu mới chưa có nhãn tương lai (multi-step recursive/direct forecasting).
+    \item \textbf{Nâng cấp thuật toán tối ưu hóa:} Thay thế hoặc bổ sung cho Random Search bằng tối ưu hóa Bayes (ví dụ thư viện Optuna) nhằm giảm số lần thử với các mạng học sâu tốn thời gian huấn luyện; đồng thời mở rộng bài toán tồn kho sang mô hình đa kỳ có xét thời gian chờ giao hàng (lead-time) và ràng buộc sức chứa kho.
+    \item \textbf{Mở rộng kỹ thuật đặc trưng chuỗi thời gian:} Bổ sung mô-đun tạo đặc trưng trễ (lag features) và thống kê trượt (rolling mean/std) với phép dịch \texttt{shift(1)} bắt buộc để tăng năng lực biểu diễn cho các mô hình dạng bảng trên dữ liệu chuỗi thời gian.
+    \item \textbf{Kiến trúc sẵn sàng cho môi trường sản xuất:} Chuyển hàng đợi tác vụ từ \texttt{ThreadPoolExecutor} sang hàng đợi phân tán (Celery/RQ kết hợp Redis), bổ sung xác thực/phân quyền người dùng, giới hạn tài nguyên CPU/GPU và quét an toàn tệp tải lên.
+\end{enumerate}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO (REFERENCES)
+% ==============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{hochreiter1997}
+Hochreiter, S., \& Schmidhuber, J. (1997).
+Long short-term memory.
+\textit{Neural Computation}, 9(8), 1735--1780.
+
+\bibitem{kingma2015}
+Kingma, D. P., \& Ba, J. (2015).
+Adam: A method for stochastic optimization.
+\textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}.
+
+\bibitem{hoerl1970}
+Hoerl, A. E., \& Kennard, R. W. (1970).
+Ridge regression: Biased estimation for nonorthogonal problems.
+\textit{Technometrics}, 12(1), 55--67.
+
+\bibitem{breiman2001}
+Breiman, L. (2001).
+Random forests.
+\textit{Machine Learning}, 45(1), 5--32.
+
+\bibitem{geurts2006}
+Geurts, P., Ernst, D., \& Wehenkel, L. (2006).
+Extremely randomized trees.
+\textit{Machine Learning}, 63(1), 3--42.
+
+\bibitem{bergstra2012}
+Bergstra, J., \& Bengio, Y. (2012).
+Random search for hyper-parameter optimization.
+\textit{Journal of Machine Learning Research}, 13(10), 281--305.
+
+\bibitem{hyndman2021}
+Hyndman, R. J., \& Athanasopoulos, G. (2021).
+\textit{Forecasting: Principles and Practice} (3rd ed.).
+OTexts, Melbourne, Australia.
+
+\bibitem{arrow1951}
+Arrow, K. J., Harris, T., \& Marschak, J. (1951).
+Optimal inventory policy.
+\textit{Econometrica}, 19(3), 250--272.
+
+\bibitem{efron1979}
+Efron, B. (1979).
+Bootstrap methods: Another look at the jackknife.
+\textit{The Annals of Statistics}, 7(1), 1--26.
+
+\bibitem{pedregosa2011}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., et al. (2011).
+Scikit-learn: Machine learning in Python.
+\textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{paszke2019}
+Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., et al. (2019).
+PyTorch: An imperative style, high-performance deep learning library.
+\textit{Advances in Neural Information Processing Systems (NeurIPS)}, 32, 8024--8035.
+
+\end{thebibliography}
+
+\end{document}

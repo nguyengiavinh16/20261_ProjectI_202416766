@@ -1,0 +1,806 @@
+% !TEX program = pdflatex
+% ==============================================================================
+% SCIENTIFIC REPORT: ML STUDIO v2 SYSTEM (CONFIGURABLE ML STUDIO)
+% Best compiled with pdfLaTeX (default on Overleaf) or XeLaTeX.
+% Requires standard packages in TeX Live / MiKTeX: inputenc, fontenc (T1),
+% babel (english), amsmath, booktabs, tabularx, tikz, hyperref, algorithm.
+% ==============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,positioning,shapes.geometric,calc,fit}
+
+% Standard load order to avoid anchor conflicts among float, hyperref, and algorithm
+\usepackage{float}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=teal!55!black,
+    urlcolor=blue!60!black,
+    pdftitle={Scientific Report: ML Studio v2 System},
+    pdfauthor={Student Author}
+]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algorithm}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+% Configure line spacing and academic header/footer
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Project I Report -- ML Studio v2 System}}
+\fancyhead[R]{\small\textit{Time Series Forecasting \& Inventory Optimization}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Soft color palette for TikZ diagrams
+\definecolor{uiBlue}{RGB}{238,242,255}
+\definecolor{uiBorder}{RGB}{79,94,214}
+\definecolor{pipeTeal}{RGB}{229,247,244}
+\definecolor{pipeBorder}{RGB}{14,145,134}
+\definecolor{warnAmber}{RGB}{255,248,225}
+\definecolor{warnBorder}{RGB}{185,120,20}
+\definecolor{grayBox}{RGB}{246,248,252}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.8cm}
+    {\large\bfseries HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY / SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY}\\[0.25cm]
+    {\normalsize \textit{(Adjust School / Faculty name and supervisor details according to institutional guidelines)}}\\[1.8cm]
+
+    {\Large\bfseries PROJECT I REPORT (2026.1)}\\[0.6cm]
+    \rule{\linewidth}{0.8pt}\\[0.5cm]
+    {\LARGE\bfseries DESIGN AND IMPLEMENTATION OF A CONFIGURABLE MACHINE LEARNING SYSTEM (ML STUDIO V2) FOR REGRESSION, TIME SERIES FORECASTING, AND INVENTORY OPTIMIZATION}\\[0.45cm]
+    \rule{\linewidth}{0.8pt}\\[1.5cm]
+
+    \begin{tabular}{@{}ll@{}}
+        \textbf{Student:} & [Student Full Name] \\
+        \textbf{Student ID:} & 202416766 \\
+        \textbf{Supervisor:} & [Title, Degree, Supervisor Full Name] \\
+        \textbf{Course:} & Project I -- Semester 2026.1 \\
+        \textbf{Technology Stack:} & Python (FastAPI, scikit-learn, PyTorch), React/TypeScript, Docker \\
+    \end{tabular}
+
+    \vfill
+    {\normalsize Hanoi, December 2026}
+\end{titlepage}
+
+% ==============================================================================
+% ABSTRACT & TABLE OF CONTENTS
+% ==============================================================================
+\begin{abstract}
+\noindent
+In practical business and retail operations, building regression and time series forecasting models typically requires repeated experimentation across multiple datasets and diverse model families (ranging from statistical baselines and classical machine learning to deep recurrent neural networks), tightly coupled with downstream inventory ordering decisions. However, initial experimental codebases are often hard-coded to a single dataset, prone to future data leakage during splitting or feature scaling, and lack an intuitive interface to track the experiment lifecycle.
+
+This report presents the scientific design and implementation of \textbf{Configurable ML Studio (ML Studio v2)} -- a local-first machine learning platform following a layered architecture separating a React/TypeScript web frontend, a FastAPI backend, a Dynamic Model Registry, and a Python data-processing, training, and optimization engine. The core focus of this work is standardizing an anti-leakage data pipeline (train-only imputation/scaling, chronological splitting, and causal sliding windows $j - H - L + 1 \dots j - H$), together with a methodology that decouples two independent optimization branches: (i) Random Search hyperparameter tuning minimizing validation error $\text{MAE}_{\text{val}}$, and (ii) inventory order quantity optimization $Q_t^*$ via validation residual bootstrap combined with integer grid search under an asymmetric Newsvendor cost function. The system has been verified through an automated suite of 12 integration/unit tests (including window-boundary invariants and independence from test labels) and evaluated empirically on multi-store retail demand data.
+
+\medskip
+\noindent\textbf{Keywords:} Time Series Forecasting, Tabular Regression, Data Leakage Prevention, Causal Sliding Window, Multivariate LSTM, Random Search, Newsvendor Inventory Optimization, Model Registry.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% SECTION 1: INTRODUCTION
+% ==============================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Background and Research Motivation}
+\label{subsec:context}
+Demand forecasting and continuous variable estimation from tabular data are foundational problems in applied data science, directly impacting supply chain planning, workforce scheduling, and inventory management. In early experimental projects (such as Rossmann store sales forecasting), processing pipelines are commonly implemented as ad-hoc Python scripts (e.g., reading a fixed CSV file, hard-coding store filter \texttt{Store = 1}, and fixing feature lists and hyperparameters). This approach exposes four major technical and methodological limitations:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Dataset Coupling:} When switching to a new dataset (e.g., from \texttt{Sales} to \texttt{UnitsSold}, or changing date/group column schemas), engineers must rewrite pipeline code, severely limiting reusability.
+    \item \textbf{Risk of Data Leakage:} In time series forecasting, randomly shuffling samples prior to splitting, fitting scalers or imputers (\texttt{StandardScaler}, \texttt{SimpleImputer}) on the entire dataset, or including contemporaneous/future-only covariates (such as same-day \texttt{Customers} counts) in the input window produces overly optimistic offline metrics that fail in real deployment~\cite{hyndman2021}.
+    \item \textbf{Lack of UI--Algorithm Consistency:} If user interface (UI) forms hard-code hyperparameter fields per model, adding any new machine learning algorithm requires simultaneous edits to both backend and frontend.
+    \item \textbf{Conflation of Model Tuning and Operational Decision Optimization:} In supply chains, selecting forecasting hyperparameters (minimizing prediction error) and determining optimal order quantities $Q$ (minimizing combined holding and stockout costs) are distinct optimization problems with different objective functions and constraint spaces. Using holdout test ground-truth labels directly to calibrate ordering thresholds or hyperparameters compromises cost evaluation objectivity.
+\end{enumerate}
+
+Motivated by these challenges, this project builds \textbf{ML Studio v2 (Configurable ML Studio)} to cleanly decouple experiment configuration (data, task, model, hyperparameters, optimization) from execution code while enforcing strict technical and mathematical safeguards for causality and reproducibility.
+
+\subsection{Problem Statement}
+\label{subsec:problem_statement}
+Given an observed dataset $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$ uploaded by a user in CSV or Excel (\texttt{.xlsx}) format, where $y_i \in \mathbb{R}$ is a numeric target variable, the system supports two primary predictive modeling tasks and one post-forecast decision optimization task:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Task 1 -- Tabular Regression (\texttt{tabular\_regression}):} Given a mixed input feature space of numeric and categorical columns $\mathbf{x}_i \in \mathcal{X}$, find a prediction function $f_\theta: \mathcal{X} \to \mathbb{R}$ minimizing generalization error over an unseen distribution:
+    \begin{equation}
+        \theta^* = \arg\min_{\theta \in \Theta} \; \mathbb{E}_{(\mathbf{x}, y) \sim \mathcal{P}} \big[ \ell(y, f_\theta(\mathbf{x})) \big],
+    \end{equation}
+    where samples are treated as conditionally independent after random splitting into training, validation, and test partitions.
+
+    \item \textbf{Task 2 -- Structured Multivariate Time Series Forecasting (\texttt{time\_series\_forecasting}):} Given a single time series (after optional filtering by a grouping entity and ascending sorting by timestamp $t_0 < t_1 < \dots < t_{n-1}$), with lookback window length $L \in \mathbb{Z}_{\ge 2}$ and forecast horizon $H \in \mathbb{Z}_{\ge 1}$, at each target index $j$ predict $\hat{y}_j$ solely from historical information available up to time $j - H$:
+    \begin{equation}
+        \hat{y}_j = g_\theta\big(\mathbf{z}_{j - H - L + 1}, \dots, \mathbf{z}_{j - H}\big),
+    \end{equation}
+    where $\mathbf{z}_t$ is the exogenous feature vector at time $t$ (optionally augmented with target history $y_t$ controlled by the \texttt{include\_target\_history} parameter).
+
+    \item \textbf{Task 3 -- Inventory Order Quantity Optimization (\texttt{inventory\_optimization}):} Applicable exclusively to time series forecasting. For each day $t$ in the test set, let actual unit demand be a random variable $D_t \ge 0$ and the point forecast be $\hat{y}_t$. Choose a discrete order quantity $Q_t^* \in \mathcal{G}_t = \{0, \Delta Q, 2\Delta Q, \dots\}$ minimizing expected combined holding and stockout cost:
+    \begin{equation}
+        Q_t^* = \arg\min_{Q \in \mathcal{G}_t} \; \mathbb{E}_{D_t} \Big[ c_h \max(Q - D_t, 0) + c_s \max(D_t - Q, 0) \Big],
+    \end{equation}
+    where $c_h \ge 0$, $c_s \ge 0$ ($c_h + c_s > 0$), and the uncertainty distribution of $D_t$ is estimated entirely from validation residuals without accessing test labels $y_t^{\text{test}}$.
+\end{enumerate}
+
+\subsection{Research Objectives and Main Contributions}
+\label{subsec:contributions}
+The objective of this project is to design an end-to-end machine learning experimentation platform that is lightweight, transparent, and extensible. The core contributions implemented in the codebase include:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Schema-driven Dynamic Model Registry:} Uses automatic module discovery via \texttt{@register\_model(ModelSpec)}. Every model exposes \texttt{ParamSpec} metadata (type, default value, lower/upper bounds, step size, and search space) through \texttt{GET /api/models}; the React UI dynamically renders configuration forms (\texttt{DynamicParameterForm}) without hard-coding model names or parameters on the frontend.
+    \item \textbf{Mathematically Verified Anti-Leakage Data Pipeline:} Enforces dataset splitting before feature transformation; all \texttt{SimpleImputer}, \texttt{StandardScaler}, \texttt{OneHotEncoder}, and \texttt{target\_scaler} instances are fit strictly on training data (\texttt{train-only}). Time series window boundaries are rigorously bounded to guarantee no future labels enter input windows.
+    \item \textbf{Diverse Model Families from Baselines to Deep Learning:} Supports both tabular regression (\texttt{Ridge}, \texttt{RandomForest}, \texttt{ExtraTrees}) and time series forecasting (\texttt{Naive}, \texttt{Seasonal Naive}, \texttt{Moving Average}, and a multi-layer PyTorch \texttt{LSTM} with early stopping and gradient norm clipping).
+    \item \textbf{Independent Decoupling of Two Optimization Branches:} Supports independently toggling Random Search (optimizing $\theta$ on validation) and Newsvendor inventory optimization (optimizing $Q$ via Monte-Carlo residual bootstrap on validation).
+    \item \textbf{Reproducibility and Comprehensive Research Workflow:} Every experiment persists its Pydantic v2 normalized JSON configuration, SQLite job state, parameter trial history, per-epoch loss curves, CSV prediction outputs, and serialized model artifacts (\texttt{.joblib} / \texttt{.pt}). The platform also provides a 6-step Wizard UI, a two-experiment comparison view (with automatic warnings when datasets or targets differ), and a YAML-driven CLI for batch runs.
+\end{itemize}
+
+\subsection{System Scope and Limitations}
+\label{subsec:scope}
+Following scientific transparency, the current system is scoped as a local-first research and experimentation MVP with clearly defined boundaries:
+\begin{itemize}[leftmargin=1.5em]
+    \item Supports only continuous-target regression and single-series forecasting per run (multi-series datasets such as multiple stores or SKUs must be filtered via \texttt{group\_column} and \texttt{group\_value}). Classification, computer vision, NLP, and global multi-series models are not yet supported.
+    \item Training jobs execute asynchronously via an in-process \texttt{ThreadPoolExecutor} backed by SQLite; if the server restarts mid-execution, any \texttt{queued}/\texttt{running} jobs are marked \texttt{failed} to prevent stale hanging states.
+    \item No standalone online inference endpoint is yet provided for unlabeled future data, nor is multi-period inventory optimization with lead-times or warehouse capacity constraints implemented.
+    \item The current release does not include user authentication, TLS encryption, or malware scanning on uploaded files, and is intended for local/internal use only.
+\end{itemize}
+
+\subsection{Report Organization}
+\label{subsec:organization}
+The remainder of this report is organized as follows: Section~\ref{sec:architecture} introduces the layered system architecture and end-to-end data flow; Section~\ref{sec:data_processing} analyzes data ingestion, validation, splitting, train-only preprocessing, and causal sliding-window formulation; Section~\ref{sec:methodology} details the modeling methodology, hyperparameter search, inventory optimization algorithm, and evaluation metrics; Section~\ref{sec:experiments} reports empirical experimental setup, quantitative results, and the automated test suite; finally, Section~\ref{sec:conclusion} summarizes key conclusions and outlines future work.
+
+% ==============================================================================
+% SECTION 2: SYSTEM ARCHITECTURE
+% ==============================================================================
+\section{System Architecture}
+\label{sec:architecture}
+
+ML Studio v2 is structured according to a decoupled client--server architecture:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Presentation Layer (\texttt{frontend/}):} Built with React 19, TypeScript (\texttt{strict} mode), and Vite 7, using Recharts for interactive line chart visualization. The UI comprises 7 primary views (\textit{Overview, Datasets, Models, Experiments, 6-step Wizard, Results, Settings}) routed via a hash router (\texttt{router.tsx}) with centralized state management in \texttt{StudioContext.tsx} (polling job status every $1.5\text{--}5.0$ seconds). All HTTP communication flows through \texttt{services/api.ts} under the \texttt{/api} prefix.
+    \item \textbf{HTTP API \& Job Orchestration Layer (\texttt{backend/app/api/}, \texttt{worker.py}, \texttt{job\_store.py}):} The FastAPI server handles REST requests, validates payloads using Pydantic v2 (\texttt{schemas.py}), persists job records in SQLite (\texttt{studio.sqlite3}), and dispatches \texttt{run\_experiment()} to a \texttt{ThreadPoolExecutor} without blocking HTTP threads. Additionally, \texttt{cli.py} enables direct headless execution of the engine from YAML configuration files.
+    \item \textbf{Data \& ML Engine Layer (\texttt{data\_store.py}, \texttt{models/}, \texttt{pipeline/}):} Manages UUID-isolated dataset storage, integrity validation, dataset splitting, feature preprocessing, dynamic model loading from the Model Registry, hyperparameter search, inventory optimization, and artifact serialization (\texttt{result.json}, \texttt{predictions.csv}, \texttt{model.joblib} or \texttt{model.pt}, \texttt{preprocessing.joblib}).
+    \item \textbf{Containerized Deployment (\texttt{compose.yaml}):} Orchestrated via Docker Compose with two containers: \texttt{backend} (Python 3.11-slim with CPU PyTorch) and \texttt{frontend} (Nginx 1.27 serving static assets and reverse-proxying \texttt{/api/} to internal port 8000), sharing a persistent \texttt{ml\_studio\_data} volume.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    box/.style={rectangle, rounded corners=4pt, draw=#1, fill=#1!10, thick, minimum height=1.0cm, minimum width=2.7cm, align=center, font=\small},
+    dec/.style={diamond, aspect=2.1, draw=warnBorder, fill=warnAmber, thick, align=center, font=\footnotesize, inner sep=2pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+    \node[box=uiBorder] (ui) {React/TS UI\\(6-step Wizard / CLI)};
+    \node[box=uiBorder, right=of ui] (api) {FastAPI \texttt{/api}\\(Pydantic v2 Validation)};
+    \node[box=grayBox!50!black, right=of api] (worker) {\texttt{ExperimentWorker}\\(ThreadPool + SQLite)};
+    \node[box=pipeBorder, below=1.0cm of worker] (engine) {\texttt{Experiment Engine}\\(\texttt{pipeline/engine.py})};
+    \node[box=pipeBorder, left=of engine] (prep) {Data Processing\\(Split \& Train-Only Prep)};
+    \node[box=pipeBorder, left=of prep] (reg) {Dynamic Model Registry\\(\texttt{models/registry.py})};
+
+    \node[dec, below=1.0cm of reg] (hpo) {Random\\Search?};
+    \node[box=pipeBorder, right=1.1cm of hpo] (val) {Validation Eval\\($\min \text{MAE}_{\text{val}}$)};
+    \node[box=pipeBorder, right=1.1cm of val] (test) {Forecast \& Eval\\Holdout Test};
+    \node[dec, below=1.0cm of test] (inv) {Inventory\\Opt?};
+    \node[box=warnBorder, left=1.1cm of inv] (qopt) {Residual Bootstrap\\\& Grid Search $Q^*$};
+    \node[box=uiBorder, left=1.1cm of qopt] (art) {Save Artifacts\\(\texttt{result.json}, CSV, Model)};
+
+    \draw[arr] (ui) -- node[above, font=\scriptsize]{JSON / Multipart} (api);
+    \draw[arr] (api) -- node[above, font=\scriptsize]{Job UUID} (worker);
+    \draw[arr] (worker) -- (engine);
+    \draw[arr] (engine) -- (prep);
+    \draw[arr] (prep) -- (reg);
+    \draw[arr] (reg) -- (hpo);
+    \draw[arr] (hpo) -- node[above, font=\scriptsize]{Yes / No} (val);
+    \draw[arr] (val) -- (test);
+    \draw[arr] (test) -- (inv);
+    \draw[arr] (inv) -- node[above, font=\scriptsize]{Yes} (qopt);
+    \draw[arr] (qopt) -- (art);
+    \draw[arr] (inv.west) |- ++(-0.3, -0.9) -| node[pos=0.25, below, font=\scriptsize]{No} (art.south);
+    \draw[arr, dashed] (art.north) -- ++(0, 0.35) -| node[pos=0.25, left, font=\scriptsize]{Poll \texttt{GET /experiments/\{id\}}} (ui.south);
+\end{tikzpicture}%
+}
+\caption{Overall architecture and data processing workflow of the ML Studio v2 system.}
+\label{fig:architecture}
+\end{figure}
+
+% ==============================================================================
+% SECTION 3: DATA PROCESSING
+% ==============================================================================
+\section{Data Processing}
+\label{sec:data_processing}
+
+The quality of any regression or time series forecasting model depends directly on data cleanliness, strict causality, and information isolation during preparation. In ML Studio v2, the entire data processing pipeline executes on the backend so that client-side state cannot tamper with or skew statistical estimation.
+
+\subsection{File Ingestion, Validation, and Metadata Extraction (\texttt{DatasetStore})}
+\label{subsec:data_ingestion}
+The \texttt{DatasetStore} class (\texttt{backend/app/data\_store.py}) manages the input data lifecycle with strict isolation and memory safety:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Chunked Streaming and Size Limits:} Uploaded files are streamed in chunks of $\text{CHUNK\_SIZE} = 1\text{ MB}$ directly to disk rather than loaded into RAM. Only \texttt{.csv} (default limit $100\text{ MB}$) and \texttt{.xlsx} ($20\text{ MB}$ limit due to higher XML decompression overhead) extensions are accepted. Client-supplied path components are stripped via \texttt{Path(filename).name} and stored inside a unique 32-character hex UUID directory (\texttt{runtime\_data/datasets/<uuid>/source.\{csv,xlsx\}}).
+    \item \textbf{Tabular Schema and Character Encoding Checks:} When parsing CSV files, UTF-8 decoding is attempted first with automatic fallback to \texttt{utf-8-sig} upon \texttt{UnicodeDecodeError} (common for Excel CSV exports on Windows). Parsed tables must satisfy three invariants:
+    \begin{itemize}
+        \item Row count within $10 \le n \le 500{,}000$;
+        \item No duplicate column names (\texttt{df.columns.duplicated()});
+        \item No empty or whitespace-only column names after trimming.
+    \end{itemize}
+    If any validation fails, the temporary UUID directory is immediately removed (\texttt{shutil.rmtree}).
+    \item \textbf{Column Profiling (\texttt{meta.json}) and Referential Integrity:} The system extracts per-column statistics including data type (\texttt{dtype}), missing count (\texttt{missing}), up to 8 sample values, up to 30 frequent distinct values (\texttt{options}, used to populate group filter dropdowns in the Wizard), and a 12-row preview (\texttt{preview}), safely converting NaN/Inf/Timestamp objects via \texttt{json\_safe()}. When dataset deletion is requested (\texttt{DELETE /api/datasets/\{id\}}), \texttt{JobStore.uses\_dataset()} checks SQLite experiment records; if any experiment references that dataset, the API rejects deletion with HTTP \texttt{409 Conflict} to preserve experiment reproducibility.
+\end{enumerate}
+
+\subsection{Configuration Contract Validation and Series Filtering (\texttt{ExperimentRequest} \& \texttt{common.py})}
+\label{subsec:schema_validation}
+Before constructing feature matrices, experiment configurations undergo two-tier validation: frontend validation (\texttt{features/experiments/config.ts}) for immediate user feedback, and backend validation via Pydantic v2 model \texttt{ExperimentRequest} (\texttt{backend/app/schemas.py}, configured with \texttt{extra="forbid"} to reject unknown fields). Mandatory data integrity constraints include:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Split Ratio Constraints:} $\rho_{\text{val}} \in [0.05, 0.35]$, $\rho_{\text{test}} \in [0.05, 0.35]$, and $\rho_{\text{val}} + \rho_{\text{test}} < 0.60$, guaranteeing more than $40\%$ of data remains for training.
+    \item \textbf{Target and Feature Validity:} \texttt{target\_column} must not appear in \texttt{feature\_columns} (for time series, historical target usage is explicitly governed by \texttt{include\_target\_history}). \texttt{feature\_columns} must contain no duplicates, and \texttt{tabular\_regression} requires at least one feature column. When loading the target via \texttt{numeric\_target()}, values are cast to float and rejected immediately if any \texttt{NaN} or non-finite value is present.
+    \item \textbf{Group Filtering and Chronological Sorting (\texttt{filter\_and\_sort()}):} If a (\texttt{group\_column}, \texttt{group\_value}) pair is provided, the dataset is filtered to a single entity (e.g., \texttt{Store == "1"}). For \texttt{time\_series\_forecasting}, \texttt{time\_column} must exist, must differ from \texttt{target\_column} and \texttt{feature\_columns}, is parsed as \texttt{datetime} (rejecting unparseable entries), is verified to have \textbf{no duplicate timestamps} (preventing accidental mixing of multiple stores/items on the same date), and is sorted ascending using a stable sort (\texttt{sort\_values(..., kind="stable")}).
+\end{itemize}
+
+\subsection{Dataset Splitting Strategies}
+\label{subsec:data_splitting}
+The system enforces two distinct splitting strategies aligned with the statistical assumptions of each task:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Random Splitting for Tabular Regression (\texttt{pipeline/tabular.py}):} Requires $n \ge 40$. First, a holdout test set of ratio $\rho_{\text{test}}$ is separated via \texttt{train\_test\_split} with a fixed \texttt{seed}. From the remaining $(1 - \rho_{\text{test}})$ portion, the validation set is split using the relative ratio:
+    \begin{equation}
+        r_{\text{val}} = \frac{\rho_{\text{val}}}{1 - \rho_{\text{test}}},
+    \end{equation}
+    so that the expected validation fraction of the full dataset equals $\rho_{\text{val}}$. The constraint $\min(|I_{\text{train}}|, |I_{\text{val}}|, |I_{\text{test}}|) \ge 5$ ensures sufficiently sized evaluation partitions.
+
+    \item \textbf{Chronological Splitting for Time Series Forecasting (\texttt{pipeline/timeseries.py}):} No sample shuffling is performed. Two integer cutoffs are computed on the sorted series of length $n$:
+    \begin{equation}
+        s_{\text{train}} = \lfloor n (1 - \rho_{\text{test}} - \rho_{\text{val}}) \rfloor, \qquad
+        s_{\text{val}} = \lfloor n (1 - \rho_{\text{test}}) \rfloor.
+    \end{equation}
+    Hence, index range $\{0, \dots, s_{\text{train}}-1\}$ forms training, $\{s_{\text{train}}, \dots, s_{\text{val}}-1\}$ forms validation, and $\{s_{\text{val}}, \dots, n-1\}$ forms holdout test. The system requires the training span to contain at least 12 samples after accounting for lookback and horizon ($s_{\text{train}} \ge L + H + 12$), and every partition to contain at least $5$ valid windows.
+\end{enumerate}
+
+\subsection{Train-Only Preprocessing and Data Leakage Prevention}
+\label{subsec:train_only_preprocessing}
+An invariant across the entire ML Studio v2 pipeline is that \textit{all statistical parameters used in data transformations are estimated exclusively on the training partition} (\texttt{fit} on train, \texttt{transform}-only on validation and test).
+
+Specifically, scikit-learn's \texttt{ColumnTransformer} splits input columns into two independent pipelines:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Numeric Feature Branch (Numeric Pipeline):} Uses \texttt{SimpleImputer(strategy="median")} to impute missing values with the training median (more robust to outliers than the mean), followed by Z-score standardization via \texttt{StandardScaler}:
+    \begin{equation}
+        \tilde{x}_{i,k} = \frac{x_{i,k} - \mu_k^{\text{train}}}{\sigma_k^{\text{train}}},
+    \end{equation}
+    where $\mu_k^{\text{train}}$ and $\sigma_k^{\text{train}}$ denote the training sample mean and standard deviation of column $k$. Setting \texttt{keep\_empty\_features=True} prevents matrix dimension collapse if a column is entirely missing in the training split.
+    \item \textbf{Categorical Feature Branch (Categorical Pipeline):} Non-numeric columns (such as \texttt{StateHoliday} taking values \texttt{"0"}, \texttt{"a"}, \texttt{"b"}, \texttt{"c"}) are imputed with constant \texttt{"missing"} and binary-encoded via \texttt{OneHotEncoder(handle\_unknown="ignore", sparse\_output=False)}. Using \texttt{handle\_unknown="ignore"} is critical: if a rare category (e.g., a special holiday) appears only in the test partition, the encoder maps it to a zero vector rather than raising a runtime exception.
+    \item \textbf{Target Scaling for LSTM (\texttt{target\_scaler}):} For the LSTM neural network, target values $y$ are also standardized via \texttt{StandardScaler().fit(values[:split\_train])} to stabilize gradient backpropagation. Once the network outputs scaled predictions $\hat{y}^{\text{scaled}}$, values are always inverse-transformed (\texttt{inverse\_transform}) back to the original scale prior to computing metrics (MAE, RMSE, WAPE, $R^2$) and running inventory optimization.
+\end{itemize}
+
+An intentional distinction between the two tasks should be noted: in \texttt{tabular\_regression}, once optimal hyperparameters are selected on $(\text{train}, \text{val})$, \texttt{final\_fit\_tabular()} instantiates a fresh \texttt{Pipeline} and fits it on $\text{train} \cup \text{val}$ before a single evaluation on the holdout test set. Conversely, in time series forecasting with LSTM, the model retains the best checkpoint weights selected by validation MSE without refitting on $\text{train} \cup \text{val}$ in order to preserve early stopping. The anti-leakage invariant of the preprocessor is verified by the automated test \texttt{test\_preprocessor\_train\_only} (perturbing future target data by $+100{,}000$ leaves the training input matrix \texttt{x\_train} and \texttt{target\_scaler.mean\_} completely unchanged).
+
+\subsection{Causal Time Series Sliding-Window Construction}
+\label{subsec:sliding_window}
+For \texttt{time\_series\_forecasting}, preprocessed data forms a feature matrix sequence $\mathbf{Z} \in \mathbb{R}^{n \times d}$ and a target sequence $\mathbf{y} \in \mathbb{R}^{n}$, where $d$ is the post-encoding dimensionality of the feature set \texttt{names} (comprising \texttt{feature\_columns}, plus \texttt{target\_column} when \texttt{include\_target\_history = true}).
+
+Given lookback window length $L \in [2, 365]$ and forecast horizon $H \in [1, 60]$, the set of valid target indices is:
+\begin{equation}
+    \mathcal{J} = \{ L + H - 1, \; L + H, \; \dots, \; n - 1 \}.
+\end{equation}
+At each target index $j \in \mathcal{J}$, the three-dimensional input sample $\mathbf{X}_j \in \mathbb{R}^{L \times d}$ is sliced from Python index range $[j - H - L + 1,\; j - H + 1)$, spanning exactly $L$ consecutive time steps:
+\begin{equation}
+    \mathbf{X}_j =
+    \begin{bmatrix}
+        \mathbf{z}_{j - H - L + 1}^\top \\
+        \mathbf{z}_{j - H - L + 2}^\top \\
+        \vdots \\
+        \mathbf{z}_{j - H}^\top
+    \end{bmatrix} \in \mathbb{R}^{L \times d},
+    \qquad \text{corresponding to target label } y_j.
+\end{equation}
+
+\textbf{Proof of Strict Causality:} Since $H \ge 1$ and $L \ge 2$, the largest time index appearing in window $\mathbf{X}_j$ is $j - H \le j - 1 < j$. Even in the minimal case ($L=7, H=3$, $j_{\min} = 9$), window $\mathbf{X}_9$ contains only observations at indices $\{0, 1, \dots, 6\}$, strictly excluding $\{7, 8, 9\}$. For a standard configuration $L=30, H=1$, predicting day $j$ only accesses the interval $[j-30, j-1]$.
+
+Target indices $j \in \mathcal{J}$ are then assigned to the three partitions according to cutoffs $s_{\text{train}}$ and $s_{\text{val}}$:
+\begin{equation}
+    \mathcal{J}_{\text{train}} = \{j \in \mathcal{J} : j < s_{\text{train}}\}, \quad
+    \mathcal{J}_{\text{val}} = \{j \in \mathcal{J} : s_{\text{train}} \le j < s_{\text{val}}\}, \quad
+    \mathcal{J}_{\text{test}} = \{j \in \mathcal{J} : j \ge s_{\text{val}}\}.
+\end{equation}
+Splitting by \textit{target index} implements \textit{rolling one-origin-per-step evaluation}: at the initial days of validation or test, the input window $\mathbf{X}_j$ may look back into observed history from the preceding partition (already known at forecast origin time), while strictly containing zero future observations. To avoid exhausting host RAM when materializing tensor $\mathbb{R}^{|\mathcal{J}| \times L \times d}$ on local machines, a safety cap of $n \le 40{,}000$ rows is enforced for LSTM.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small]
+    % Overall timeline axis
+    \draw[thick] (0,0) -- (14.5,0);
+    \foreach \x/\lbl in {0/$0$, 6.8/$s_{\text{train}}$, 10.4/$s_{\text{val}}$, 14.5/$n-1$} {
+        \draw[thick] (\x, -0.15) -- (\x, 0.15);
+        \node[below=4pt] at (\x, -0.15) {\lbl};
+    }
+
+    % Train / Val / Test regions
+    \fill[pipeTeal] (0, 0.25) rectangle (6.8, 0.75);
+    \draw[pipeBorder] (0, 0.25) rectangle (6.8, 0.75);
+    \node at (3.4, 0.5) {\textbf{Train} (Fit Scaler / Imputer)};
+
+    \fill[uiBlue] (6.8, 0.25) rectangle (10.4, 0.75);
+    \draw[uiBorder] (6.8, 0.25) rectangle (10.4, 0.75);
+    \node at (8.6, 0.5) {\textbf{Validation}};
+
+    \fill[warnAmber] (10.4, 0.25) rectangle (14.5, 0.75);
+    \draw[warnBorder] (10.4, 0.25) rectangle (14.5, 0.75);
+    \node at (12.45, 0.5) {\textbf{Test (Holdout)}};
+
+    % Illustration of a sliding window at the start of Test
+    \draw[fill=blue!18, draw=uiBorder, thick] (7.6, -1.35) rectangle (10.3, -0.85);
+    \node at (8.95, -1.1) {Input window $\mathbf{X}_j$ (length $L$)};
+    \node[below=2pt, font=\scriptsize] at (7.6, -1.35) {$j-H-L+1$};
+    \node[below=2pt, font=\scriptsize] at (10.3, -1.35) {$j-H$};
+
+    \draw[<->, thick, draw=warnBorder] (10.3, -1.1) -- (11.5, -1.1);
+    \node[above=1pt, font=\scriptsize, text=warnBorder!90!black] at (10.9, -1.1) {$H$};
+
+    \fill[red!75!black] (11.5, -1.1) circle (3.2pt);
+    \node[right=4pt, font=\footnotesize, text=red!75!black] at (11.5, -1.1) {Target label $y_j$ ($j \ge s_{\text{val}}$)};
+
+    \draw[dashed, gray] (11.5, 0) -- (11.5, -1.1);
+\end{tikzpicture}%
+}
+\caption{Illustration of the causal sliding window $(L, H)$ and target-index chronological split boundaries.}
+\label{fig:sliding_window}
+\end{figure}
+
+\subsection{Sample Benchmark Dataset Specification and Real-World Migration Notes}
+\label{subsec:demo_dataset}
+To demonstrate and verify the complete pipeline without external file dependencies, the repository provides \texttt{scripts/generate\_demo\_data.py}, which generates the benchmark dataset \texttt{samples/demo\_demand.csv} containing $750$ rows ($250$ consecutive days starting \texttt{2025-01-01} across $3$ stores \texttt{Store} $\in \{1, 2, 3\}$). Its $8$-column schema is summarized in Table~\ref{tab:demo_schema}.
+
+\begin{table}[H]
+\centering
+\caption{Column schema of the sample dataset \texttt{samples/demo\_demand.csv} ($750$ rows, $0$ missing values).}
+\label{tab:demo_schema}
+\small
+\begin{tabularx}{\textwidth}{@{}lllp{4.2cm}Y@{}}
+\toprule
+\textbf{Column Name} & \textbf{Type} & \textbf{Role} & \textbf{Domain / Example} & \textbf{Generation Mechanism / Domain Meaning} \\
+\midrule
+\texttt{Date} & \texttt{object} & Time column & \texttt{2025-01-01} $\dots$ \texttt{2025-09-07} & Continuous daily date sequence (\texttt{freq="D"}). \\
+\texttt{Store} & \texttt{int64} & Group column & $\{1, 2, 3\}$ & Store identifier; filter to one value for single-series forecasting. \\
+\texttt{DayOfWeek} & \texttt{int64} & Feature & $\{1, \dots, 7\}$ & Day of week ($1$: Monday, $7$: Sunday). \\
+\texttt{Promo} & \texttt{int64} & Feature & $\{0, 1\}$ (prob. $0.25$) & Daily promotion indicator flag. \\
+\texttt{StateHoliday} & \texttt{object} & Categorical feature & \{\texttt{"a"}, \texttt{"0"}\} & Public holiday indicator (\texttt{"a"} on Jan 1, \texttt{"0"} otherwise). \\
+\texttt{Open} & \texttt{int64} & Feature & $\{0, 1\}$ & Store open flag ($0$ on Sundays, \texttt{weekday == 6}). \\
+\texttt{UnitsSold} & \texttt{int64} & Target variable & $0, 64, 69, 99, \dots$ & Daily unit sales volume (used directly for inventory optimization). \\
+\texttt{Sales} & \texttt{float64} & Target variable & $0.0, 871.57, 1337.03, \dots$ & Monetary revenue: $\text{UnitsSold} \times (12 + \text{Store}) \times \mathcal{U}(0.95, 1.05)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the synthetic generator, daily units sold at store $s$ on day $i$ follow a sinusoidal seasonal pattern with promotional lift and Gaussian noise:
+\begin{equation}
+    \text{UnitsSold}_{s,i} = \max\Big(0,\; \text{round}\big(\text{Open}_i \cdot \big(65 + 10s + 9\sin(i/24) + 20\cdot\text{Promo}_{s,i} + \varepsilon_{s,i}\big)\big)\Big),
+\end{equation}
+with $\varepsilon_{s,i} \sim \mathcal{N}(0, 6^2)$. Furthermore, the migration guide (\texttt{docs/MIGRATE\_OLD\_REPO.md}) highlights three critical rules when applying the system to real-world retail datasets (such as Rossmann Store Sales): (i) \textit{clearly distinguish monetary revenue (\texttt{Sales}) from unit volume (\texttt{UnitsSold})}, never treating revenue directly as inventory units without a conversion \texttt{unit\_price}; (ii) \textit{exclude \texttt{Customers}} from input features when footfall is unknown at forecast time; and (iii) \textit{support flexible encoding} of categorical \texttt{StateHoliday} levels \texttt{0, a, b, c}.
+
+% ==============================================================================
+% SECTION 4: METHODOLOGY
+% ==============================================================================
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Schema-Driven Dynamic Model Registry}
+\label{subsec:registry}
+Rather than hard-coding algorithm lists in orchestration code or the frontend, ML Studio v2 designates \texttt{backend/app/models/registry.py} as the Single Source of Truth. On startup, \texttt{load\_builtin\_models()} uses \texttt{pkgutil.iter\_modules()} to automatically scan and import all Python modules under \texttt{app/models/}. Each algorithm declares a \texttt{ModelSpec} object registered via the \texttt{@register\_model(spec)} decorator:
+\begin{itemize}[leftmargin=1.5em]
+    \item Identity metadata: \texttt{key}, \texttt{label}, \texttt{description}, \texttt{task} (\texttt{tabular\_regression} or \texttt{time\_series\_forecasting}), \texttt{family} (\texttt{scikit-learn}, \texttt{baseline}, \texttt{pytorch}).
+    \item Hyperparameter schema \texttt{params: list[ParamSpec]}, where each parameter specifies type (\texttt{int}, \texttt{float}, \texttt{bool}, \texttt{choice}), default value, validation bounds (\texttt{min}, \texttt{max}, \texttt{step}, \texttt{choices}), and candidate search grid (\texttt{search\_values}).
+\end{itemize}
+The \texttt{validate\_params()} function enforces strict type checking (explicitly preventing Python \texttt{bool} values from passing as \texttt{int/float}), checks domain bounds, and rejects any parameter not declared in \texttt{spec.params}. The React UI consumes JSON directly from \texttt{GET /api/models} to dynamically render matching input controls.
+
+\subsection{Tabular Regression Models}
+\label{subsec:tabular_models}
+For \texttt{tabular\_regression}, after \texttt{ColumnTransformer} maps $\mathbf{X}$ into the standardized feature space $\tilde{\mathbf{X}} \in \mathbb{R}^{m \times d'}$, the system currently provides three scikit-learn models:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Ridge Regression (\texttt{ridge}):} Linear regression with $L_2$ regularization to stabilize coefficients under feature multicollinearity (frequently arising after one-hot encoding)~\cite{hoerl1970}:
+    \begin{equation}
+        \min_{\mathbf{w}, b} \; \sum_{i=1}^{m} \big(y_i - \mathbf{w}^\top \tilde{\mathbf{x}}_i - b\big)^2 + \alpha \|\mathbf{w}\|_2^2,
+    \end{equation}
+    where $\alpha \ge 0$ is the regularization strength (default $\alpha = 1.0$).
+
+    \item \textbf{Random Forest Regressor (\texttt{random\_forest}):} An ensemble of $B$ regression trees (\texttt{n\_estimators}) trained via bootstrap sampling and random feature subset selection at each split~\cite{breiman2001}. Predictions average tree outputs:
+    \begin{equation}
+        \hat{f}_{\text{RF}}(\tilde{\mathbf{x}}) = \frac{1}{B} \sum_{b=1}^{B} T_b(\tilde{\mathbf{x}}),
+    \end{equation}
+    with tree complexity controlled by \texttt{max\_depth} and \texttt{min\_samples\_leaf}.
+
+    \item \textbf{Extra Trees Regressor (\texttt{extra\_trees}):} Extremely Randomized Trees~\cite{geurts2006}, implemented in \texttt{models/extra\_trees.py} as a reference extension module. Unlike Random Forest which searches for optimal split thresholds, Extra Trees draws split thresholds randomly over candidate features to reduce variance and accelerate training.
+\end{enumerate}
+
+The two-phase training protocol for tabular regression in \texttt{pipeline/tabular.py} operates as follows: (i) during hyperparameter selection, candidate models are fit solely on \texttt{train\_ids} and scored on \texttt{val\_ids}; (ii) once the best hyperparameter configuration $\theta^*$ is fixed, the pipeline is \textit{refit} on the union \texttt{train\_ids} $\cup$ \texttt{val\_ids} and evaluated once on \texttt{test\_ids}.
+
+\subsection{Time Series Forecasting Models}
+\label{subsec:ts_models}
+
+\subsubsection{Statistical Baseline Models}
+In \texttt{backend/app/models/baselines.py}, three non-parametric/heuristic baselines provide standard reference benchmarks prior to evaluating deep learning architectures~\cite{hyndman2021}. At target index $j$ with horizon $H$:
+\begin{align}
+    \text{\textbf{Naive:}} \quad & \hat{y}_j = y_{j - H}, \\
+    \text{\textbf{Seasonal Naive:}} \quad & \hat{y}_j = y_{j - P} \quad (\text{causality constraint } P \ge H, \; j - P \ge 0), \\
+    \text{\textbf{Moving Average:}} \quad & \hat{y}_j = \frac{1}{W} \sum_{k=0}^{W-1} y_{j - H - k} \quad (\text{constraint } j - H - W + 1 \ge 0),
+\end{align}
+where $P$ is the seasonal period (default $P = 7$ days for weekly retail cycles) and $W$ is the trailing averaging window (default $W = 7$). The condition $P \ge H$ is explicitly enforced so that a period shorter than the forecast horizon cannot inadvertently peek into the future.
+
+\subsubsection{Multivariate Deep LSTM Network (\texttt{ForecastNet})}
+The \texttt{lstm} model (\texttt{backend/app/models/lstm.py}) is built in PyTorch to capture nonlinear dependencies and long-range temporal dynamics across multivariate sequences~\cite{hochreiter1997}. The \texttt{ForecastNet} architecture stacks $M$ LSTM layers (\texttt{num\_layers} $\in \{1,\dots,4\}$) with hidden state size $h$ (\texttt{hidden\_size}), followed by a linear output projection layer.
+
+At each time step $t \in \{1, \dots, L\}$ of the standardized input window $\mathbf{x}_t \in \mathbb{R}^d$ (at the first layer), an LSTM cell updates hidden state $\mathbf{h}_t$ and cell state $\mathbf{c}_t$ through forget ($\mathbf{f}_t$), input ($\mathbf{i}_t$), candidate cell ($\tilde{\mathbf{c}}_t$), and output ($\mathbf{o}_t$) gates:
+\begin{align}
+    \mathbf{f}_t &= \sigma\big(\mathbf{W}_f \mathbf{x}_t + \mathbf{U}_f \mathbf{h}_{t-1} + \mathbf{b}_f\big), \\
+    \mathbf{i}_t &= \sigma\big(\mathbf{W}_i \mathbf{x}_t + \mathbf{U}_i \mathbf{h}_{t-1} + \mathbf{b}_i\big), \\
+    \tilde{\mathbf{c}}_t &= \tanh\big(\mathbf{W}_c \mathbf{x}_t + \mathbf{U}_c \mathbf{h}_{t-1} + \mathbf{b}_c\big), \\
+    \mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t, \\
+    \mathbf{o}_t &= \sigma\big(\mathbf{W}_o \mathbf{x}_t + \mathbf{U}_o \mathbf{h}_{t-1} + \mathbf{b}_o\big), \\
+    \mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t),
+\end{align}
+where $\sigma(\cdot)$ is the sigmoid activation and $\odot$ denotes element-wise (Hadamard) multiplication. When $M > 1$, Dropout with probability $p$ (\texttt{dropout}) is applied between consecutive LSTM layers. At the final step $t = L$ of the top layer $M$, vector $\mathbf{h}_L^{(M)} \in \mathbb{R}^h$ is linearly projected to produce the point forecast in scaled space:
+\begin{equation}
+    \hat{y}_j^{\text{scaled}} = \mathbf{w}_{\text{out}}^\top \mathbf{h}_L^{(M)} + b_{\text{out}}.
+\end{equation}
+
+Training minimizes MSE loss on the scaled training set using the \textbf{Adam} optimizer~\cite{kingma2015} with learning rate $\eta$, $L_2$ gradient norm clipping at threshold $c$ (\texttt{gradient\_clip}) to prevent exploding gradients, and \textbf{early stopping}: checkpointing weights $\Theta_{\text{best}}$ whenever $\text{MSE}_{\text{val}} < \text{best\_loss} - 10^{-7}$; if validation loss fails to improve for \texttt{patience} epochs, training terminates and restores $\Theta_{\text{best}}$ before inverse-transforming $\hat{y}$ back to the original scale. Random seeds \texttt{np.random.seed(seed)}, \texttt{torch.manual\_seed(seed)}, and the DataLoader \texttt{torch.Generator} are fixed to ensure deterministic CPU reproducibility. This procedure is detailed in Algorithm~\ref{alg:lstm}.
+
+\begin{algorithm}[H]
+\caption{Training Multivariate LSTM with Early Stopping (\texttt{models/lstm.py})}
+\label{alg:lstm}
+\begin{algorithmic}[1]
+\Require Windowed datasets $(\mathbf{X}_{\text{train}}, \mathbf{y}_{\text{train}}^{\text{scaled}})$, $(\mathbf{X}_{\text{val}}, \mathbf{y}_{\text{val}}^{\text{scaled}})$, $\mathbf{X}_{\text{test}}$, \texttt{target\_scaler}, hyperparameters $(h, M, p, E_{\max}, B, \eta, \text{patience}, c)$, random \texttt{seed}
+\Ensure Original-scale forecasts $\hat{\mathbf{y}}_{\text{val}}, \hat{\mathbf{y}}_{\text{test}}$, training \texttt{history}, best weights $\Theta_{\text{best}}$
+\State Fix \texttt{seed} for NumPy, PyTorch, and DataLoader; initialize \texttt{ForecastNet}$(d, h, M, p)$
+\State Initialize optimizer $\text{Adam}(\Theta, \text{lr}=\eta)$, $\text{best\_loss} \gets +\infty$, $\text{wait} \gets 0$
+\For{$\text{epoch} = 1 \dots E_{\max}$}
+    \State Partition $(\mathbf{X}_{\text{train}}, \mathbf{y}_{\text{train}}^{\text{scaled}})$ into mini-batches of size $B$ (shuffled with \texttt{seed})
+    \For{each mini-batch $(\mathbf{x}_b, \mathbf{y}_b)$}
+        \State Compute $\hat{\mathbf{y}}_b \gets \text{ForecastNet}(\mathbf{x}_b)$ and loss $\mathcal{L}_b = \frac{1}{|b|}\|\hat{\mathbf{y}}_b - \mathbf{y}_b\|_2^2$
+        \State Backpropagate $\nabla_\Theta \mathcal{L}_b$; clip gradient norm $\|\nabla_\Theta \mathcal{L}_b\|_2 \le c$; update $\Theta$ via Adam
+    \EndFor
+    \State Evaluate without gradients on validation: $\mathcal{L}_{\text{val}} = \text{MSE}\big(\text{ForecastNet}(\mathbf{X}_{\text{val}}), \mathbf{y}_{\text{val}}^{\text{scaled}}\big)$
+    \State Record $(\text{epoch}, \mathcal{L}_{\text{train}}, \mathcal{L}_{\text{val}})$ in \texttt{history}
+    \If{$\mathcal{L}_{\text{val}} < \text{best\_loss} - 10^{-7}$}
+        \State $\text{best\_loss} \gets \mathcal{L}_{\text{val}}$; $\Theta_{\text{best}} \gets \text{clone}(\Theta)$; $\text{wait} \gets 0$
+    \Else
+        \State $\text{wait} \gets \text{wait} + 1$
+    \EndIf
+    \If{$\text{wait} \ge \text{patience}$} \textbf{break} \EndIf
+\EndFor
+\State Restore $\Theta \gets \Theta_{\text{best}}$; infer $\hat{\mathbf{y}}_{\text{val}}^{\text{scaled}}, \hat{\mathbf{y}}_{\text{test}}^{\text{scaled}}$
+\State Inverse-transform: $\hat{\mathbf{y}}_{\text{val}} \gets \texttt{target\_scaler.inverse\_transform}(\hat{\mathbf{y}}_{\text{val}}^{\text{scaled}})$, similarly for $\hat{\mathbf{y}}_{\text{test}}$
+\State \Return $\hat{\mathbf{y}}_{\text{val}}, \hat{\mathbf{y}}_{\text{test}}, \text{history}, \Theta_{\text{best}}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Hyperparameter Optimization}
+\label{subsec:hpo}
+The hyperparameter optimization branch (\texttt{pipeline/search.py}) operates independently and can be toggled via the \texttt{hyperparameter\_search.enabled} flag:
+\begin{itemize}[leftmargin=1.5em]
+    \item When \textbf{disabled}: The system validates and runs the exact \texttt{model\_params} provided by the user (filling defaults for omitted parameters).
+    \item When \textbf{enabled}: Employs \textbf{Random Search}~\cite{bergstra2012} with trial budget $T \in [1, 30]$. The first trial ($k=1$) always evaluates the user's baseline configuration; up to $T - 1$ subsequent trials sample unique parameter signatures without replacement from each parameter's \texttt{search\_values} grid (seeded by \texttt{seed}). Each trial is evaluated on validation and selects:
+    \begin{equation}
+        \theta^* = \arg\min_{\theta \in \{\theta_1, \dots, \theta_K\}} \; \text{MAE}_{\text{val}}(\theta),
+    \end{equation}
+    where $K \le T$ is the number of distinct configurations actually evaluated. An in-memory \texttt{cache} in \texttt{engine.py} avoids retraining duplicate configurations between search and final evaluation phases. Test set labels are never accessed during this loop.
+\end{itemize}
+
+Table~\ref{tab:model_catalog} summarizes all 7 models currently registered in the system along with their hyperparameter search spaces.
+
+\begin{table}[H]
+\centering
+\caption{Complete catalog of models in the Python Model Registry and their hyperparameter search spaces.}
+\label{tab:model_catalog}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llllY@{}}
+\toprule
+\textbf{Model Key} & \textbf{Task} & \textbf{Family} & \textbf{Parameters (Default)} & \textbf{Random Search Space} \\
+\midrule
+\texttt{ridge} & \texttt{tabular\_regression} & \texttt{scikit-learn} & \texttt{alpha} ($1.0$) & $\{0.01, 0.1, 1, 10, 100\}$ \\
+\addlinespace[3pt]
+\texttt{random\_forest} & \texttt{tabular\_regression} & \texttt{scikit-learn} &
+\begin{tabular}[t]{@{}l@{}}
+\texttt{n\_estimators} ($100$)\\
+\texttt{max\_depth} ($8$)\\
+\texttt{min\_samples\_leaf} ($1$)
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+$\{50, 100, 200\}$\\
+$\{4, 8, 12, 20\}$\\
+$\{1, 2, 4\}$
+\end{tabular} \\
+\addlinespace[3pt]
+\texttt{extra\_trees} & \texttt{tabular\_regression} & \texttt{scikit-learn} &
+\begin{tabular}[t]{@{}l@{}}
+\texttt{n\_estimators} ($100$)\\
+\texttt{max\_depth} ($8$)
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+$\{50, 100, 200\}$\\
+$\{6, 10, 16\}$
+\end{tabular} \\
+\addlinespace[3pt]
+\texttt{naive} & \texttt{time\_series} & \texttt{baseline} & None & N/A \\
+\texttt{seasonal\_naive} & \texttt{time\_series} & \texttt{baseline} & \texttt{period} ($7$) & $\{7, 14, 28\}$ \\
+\texttt{moving\_average} & \texttt{time\_series} & \texttt{baseline} & \texttt{window} ($7$) & $\{7, 14, 30\}$ \\
+\addlinespace[3pt]
+\texttt{lstm} & \texttt{time\_series} & \texttt{pytorch} &
+\begin{tabular}[t]{@{}l@{}}
+\texttt{hidden\_size} ($32$)\\
+\texttt{num\_layers} ($2$)\\
+\texttt{dropout} ($0.2$)\\
+\texttt{epochs} ($80$)\\
+\texttt{batch\_size} ($32$)\\
+\texttt{learning\_rate} ($0.001$)\\
+\texttt{patience} ($12$)\\
+\texttt{gradient\_clip} ($1.0$)
+\end{tabular} &
+\begin{tabular}[t]{@{}l@{}}
+$\{16, 32, 64, 128\}$\\
+$\{1, 2, 3\}$\\
+$\{0.0, 0.2, 0.4\}$\\
+(Fixed by config)\\
+$\{16, 32, 64\}$\\
+$\{0.0003, 0.001, 0.003\}$\\
+(Fixed by config)\\
+(Fixed by config)
+\end{tabular} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Post-Forecast Inventory Optimization}
+\label{subsec:inventory_opt}
+The inventory optimization branch (\texttt{backend/app/pipeline/inventory.py}) activates solely for \texttt{time\_series\_forecasting} and runs strictly \textit{after} forecast model training finishes. The formulation combines the classical Newsvendor model~\cite{arrow1951} with non-parametric residual bootstrap~\cite{efron1979} on validation errors:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Demand Unit Conversion:} Set conversion factor $\kappa = p_{\text{unit}}$ when \texttt{demand\_unit == "revenue"} (requiring $p_{\text{unit}} > 0$), and $\kappa = 1$ when \texttt{demand\_unit == "units"}. Validation residuals and test forecasts are converted into product units:
+    \begin{equation}
+        e_i = \frac{y_i^{\text{val}} - \hat{y}_i^{\text{val}}}{\kappa}, \qquad
+        \tilde{f}_t = \max\left(0, \frac{\hat{y}_t^{\text{test}}}{\kappa}\right), \qquad
+        d_t^{\text{real}} = \max\left(0, \frac{y_t^{\text{test}}}{\kappa}\right).
+    \end{equation}
+    \item \textbf{Asymmetric Cost Function:} Given order level $Q$ and demand scenario $D$, the single-day cost function is defined as:
+    \begin{equation}
+        C(Q, D) = c_h \max(Q - D, 0) + c_s \max(D - Q, 0),
+    \end{equation}
+    where $c_h$ is the per-unit holding cost for excess inventory and $c_s$ is the per-unit stockout penalty for unmet demand.
+    \item \textbf{Residual Bootstrap and Grid Search:} For each test day $t$, a seeded PRNG (\texttt{seed}) samples $S \in [10, 500]$ residuals $\{e_{t,1}^*, \dots, e_{t,S}^*\}$ with replacement from $\{e_i\}_{i \in \mathcal{J}_{\text{val}}}$ to generate $S$ non-negative demand scenarios:
+    \begin{equation}
+        D_t^{(s)} = \max\big(0, \; \tilde{f}_t + e_{t,s}^*\big), \qquad s = 1, \dots, S.
+    \end{equation}
+    A discrete candidate grid is constructed with step size $\Delta Q = \texttt{order\_step} \ge 1$:
+    \begin{equation}
+        \mathcal{G}_t = \big\{ 0, \Delta Q, 2\Delta Q, \dots, (K_t - 1)\Delta Q \big\}, \qquad
+        K_t = \left\lceil \frac{\max\big(\max_s D_t^{(s)}, \tilde{f}_t\big)}{\Delta Q} \right\rceil + 2,
+    \end{equation}
+    guarded by $K_t \le 20{,}000$ to prevent memory blowup if $\Delta Q$ is overly small. The optimal order quantity $Q_t^*$ minimizes empirical expected cost:
+    \begin{equation}
+        Q_t^* = \arg\min_{Q \in \mathcal{G}_t} \; \frac{1}{S} \sum_{s=1}^{S} C\big(Q, D_t^{(s)}\big).
+    \end{equation}
+    \item \textbf{Post-Decision Evaluation:} Only after $Q_t^*$ is locked in does the engine inspect realized test demand $d_t^{\text{real}}$ to compute realized total cost (\texttt{realized\_total\_cost}), realized holding cost, realized stockout cost, and stockout day rate $\frac{1}{N_{\text{test}}}\sum_t \mathbb{I}(d_t^{\text{real}} > Q_t^*)$. Unit test \texttt{test\_inventory\_order\_does\_not\_depend\_on\_test\_labels} verifies that completely altering $\mathbf{y}^{\text{test}}$ leaves the decision sequence $\{Q_t^*\}$ bit-for-bit identical.
+\end{enumerate}
+
+Algorithm~\ref{alg:inventory} summarizes the inventory optimization procedure.
+
+\begin{algorithm}[H]
+\caption{Order Quantity Optimization via Residual Bootstrap and Grid Search (\texttt{pipeline/inventory.py})}
+\label{alg:inventory}
+\begin{algorithmic}[1]
+\Require Validation forecasts and actuals $(\hat{\mathbf{y}}_{\text{val}}, \mathbf{y}_{\text{val}})$, test forecasts and actuals $(\hat{\mathbf{y}}_{\text{test}}, \mathbf{y}_{\text{test}})$, configuration $(c_h, c_s, \Delta Q, S, \kappa)$, random \texttt{seed}
+\Ensure Order quantity sequence $\{Q_t^*\}$, total expected cost, and realized cost metrics
+\State Compute validation residuals: $\mathbf{e}_{\text{val}} \gets (\mathbf{y}_{\text{val}} - \hat{\mathbf{y}}_{\text{val}}) / \kappa$
+\State Convert $\tilde{f}_t \gets \max(0, \hat{y}_t^{\text{test}} / \kappa)$ and $d_t^{\text{real}} \gets \max(0, y_t^{\text{test}} / \kappa)$ for each step $t$
+\For{each time step $t = 1 \dots N_{\text{test}}$}
+    \State Draw $S$ bootstrap samples $\{e_{t,s}^*\}_{s=1}^S$ with replacement from $\mathbf{e}_{\text{val}}$
+    \State Generate demand scenarios: $D_t^{(s)} \gets \max(0, \tilde{f}_t + e_{t,s}^*)$
+    \State Compute grid size $K_t \gets \lceil \max(\max_s D_t^{(s)}, \tilde{f}_t) / \Delta Q \rceil + 2$ (check $K_t \le 20{,}000$)
+    \State Construct grid $\mathcal{G}_t \gets \{k \cdot \Delta Q : k = 0, \dots, K_t - 1\}$
+    \State Solve $Q_t^* \gets \arg\min_{Q \in \mathcal{G}_t} \frac{1}{S}\sum_{s=1}^{S}\big[c_h\max(Q - D_t^{(s)}, 0) + c_s\max(D_t^{(s)} - Q, 0)\big]$
+    \State Record minimum expected cost and compute realized cost $C(Q_t^*, d_t^{\text{real}})$
+\EndFor
+\State \Return $\{Q_t^*\}$, total expected cost, realized holding/stockout costs, and stockout rate
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Evaluation Metrics}
+\label{subsec:metrics}
+All regression and time series forecasting models are evaluated uniformly via \texttt{regression\_metrics()} (\texttt{backend/app/pipeline/metrics.py}) on the original target scale using four standard metrics:
+\begin{align}
+    \text{MAE} &= \frac{1}{N} \sum_{i=1}^{N} |y_i - \hat{y}_i|, &
+    \text{RMSE} &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2}, \\
+    R^2 &= 1 - \frac{\sum_{i=1}^{N} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{N} (y_i - \bar{y})^2}, &
+    \text{WAPE (\%)} &= \frac{\sum_{i=1}^{N} |y_i - \hat{y}_i|}{\sum_{i=1}^{N} |y_i|} \times 100\%.
+\end{align}
+To ensure numerical safety, $R^2$ returns \texttt{None} when $N < 2$, and $\text{WAPE}$ returns \texttt{None} when $\sum_{i=1}^{N} |y_i| = 0$ to prevent division by zero on all-zero target sequences.
+
+% ==============================================================================
+% SECTION 5: EXPERIMENTAL SETUP AND PRELIMINARY RESULTS
+% ==============================================================================
+\section{Experimental Setup and Preliminary Results}
+\label{sec:experiments}
+
+\subsection{Experimental Configuration on the Sample Dataset}
+\label{subsec:exp_setup}
+To verify end-to-end execution of the deep learning pipeline, an actual experiment (run ID \texttt{e98b4d541bca423287d4ca8426046a1f} in \texttt{runtime\_data/}) was executed on \texttt{demo\_demand.csv} ($750$ rows) with the following configuration:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Task and Series Filter:} \texttt{time\_series\_forecasting}, target \texttt{UnitsSold}, time column \texttt{Date}, group filter \texttt{Store = "1"} ($n = 250$ days remaining).
+    \item \textbf{Input Features:} \texttt{DayOfWeek}, \texttt{Promo}, \texttt{StateHoliday}, \texttt{Open}, with \texttt{include\_target\_history = true}.
+    \item \textbf{Window and Partitioning:} $L = 30$, $H = 1$, $\rho_{\text{val}} = 0.15$, $\rho_{\text{test}} = 0.15$, $\texttt{seed} = 42$. Total valid windows equal $250 - 30 = 220$, partitioned strictly as: \textbf{Train = 145}, \textbf{Validation = 37}, \textbf{Test = 38}.
+    \item \textbf{Quick CPU LSTM Baseline:} \texttt{hidden\_size = 32}, \texttt{num\_layers = 2}, \texttt{dropout = 0.2}, \texttt{epochs = 8}, \texttt{batch\_size = 32}, \texttt{learning\_rate = 0.001}, \texttt{patience = 5}, \texttt{gradient\_clip = 1.0}; Random Search and inventory optimization disabled to measure raw architectural behavior.
+\end{itemize}
+
+\subsection{Quantitative Results and Convergence Trajectory}
+\label{subsec:exp_results}
+Table~\ref{tab:lstm_metrics} reports error metrics across validation and holdout test partitions, while Table~\ref{tab:lstm_epochs} records the normalized MSE decay over all $8$ training epochs extracted directly from \texttt{result.json}.
+
+\begin{table}[H]
+\centering
+\caption{Evaluation results of the quick-test LSTM model (\texttt{epochs=8}) on \texttt{Store=1} of \texttt{demo\_demand.csv}.}
+\label{tab:lstm_metrics}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Data Partition} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE (\%)} & \textbf{$R^2$} \\
+\midrule
+Validation ($37$ samples) & $21.4836$ & $29.0725$ & $29.31\%$ & $0.0560$ \\
+Test Holdout ($38$ samples) & $18.8948$ & $29.2823$ & $29.15\%$ & $0.0351$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Per-epoch normalized MSE progression in experiment \texttt{e98b4d54}.}
+\label{tab:lstm_epochs}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+\textbf{Epoch} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} \\
+\midrule
+\textbf{Train MSE} & $1.0165$ & $1.0076$ & $1.0024$ & $0.9967$ & $0.9912$ & $0.9821$ & $0.9723$ & $0.9606$ \\
+\textbf{Validation MSE} & $0.9494$ & $0.9480$ & $0.9449$ & $0.9410$ & $0.9354$ & $0.9268$ & $0.9124$ & $0.8906$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Scientific Analysis of Observed Results:}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textit{Convergence Trend:} Both $\text{MSE}_{\text{train}}$ and $\text{MSE}_{\text{val}}$ decrease monotonically from epoch 1 ($1.0165 / 0.9494$) through epoch 8 ($0.9606 / 0.8906$) without triggering early stopping (\texttt{patience = 5}). This indicates that the 8-epoch quick configuration with learning rate $0.001$ on a small training set ($145$ windows) remains \textit{underfit}, explaining the low $R^2$ ($0.0351$) and WAPE of $29.15\%$.
+    \item \textit{Closed-Day Effect (\texttt{Open = 0}):} Inspecting the generated forecast file reveals that on Sundays (e.g., \texttt{2025-08-03}), actual demand is $0.0$ while the under-trained LSTM still predicts near the weekly mean ($\approx 67.56$). This empirical observation underscores the importance of increasing training epochs (e.g., $50\text{--}80$ epochs as in \texttt{configs/rossmann\_store1.example.yaml}), enabling Random Search over \texttt{learning\_rate} / \texttt{hidden\_size}, and always benchmarking against weekly baselines such as \texttt{seasonal\_naive} ($P=7$) before claiming deep learning superiority.
+\end{itemize}
+
+\subsection{System Verification via Automated Test Suite (\texttt{backend/tests/})}
+\label{subsec:automated_tests}
+Alongside empirical runs, technical and mathematical correctness is safeguarded by a \texttt{pytest} suite of $12$ test cases across $5$ independent files (using isolated fixtures in \texttt{conftest.py} without touching production \texttt{runtime\_data/}), summarized in Table~\ref{tab:test_suite}.
+
+\begin{table}[H]
+\centering
+\caption{Summary of automated test suite verifying core invariants of ML Studio v2.}
+\label{tab:test_suite}
+\small
+\begin{tabularx}{\textwidth}{@{}lclY@{}}
+\toprule
+\textbf{Test File} & \textbf{Cases} & \textbf{Module Scope} & \textbf{Verified Scientific / Engineering Properties} \\
+\midrule
+\texttt{test\_api.py} & $3$ & HTTP API Integration & End-to-end upload $\to$ create job $\to$ complete $\to$ download CSV; block deletion of referenced datasets (HTTP 409); distinct size limits for CSV vs XLSX. \\
+\texttt{test\_engine.py} & $4$ & Core Engine & Executes \texttt{tabular\_regression}, forecasting with Random Search + Inventory; proves \texttt{ColumnTransformer} \& \texttt{target\_scaler} invariance under future-label perturbation; smoke-tests LSTM outputting \texttt{model.pt}. \\
+\texttt{test\_sequence\_boundaries.py} & $1$ & Sequence Boundaries & Verifies for $L=7, H=3$ that the first window uses only indices $0\dots 6$ for target $9$, and enforces $\max(\mathcal{J}_{\text{train}}) < \min(\mathcal{J}_{\text{val}})$ and $\max(\mathcal{J}_{\text{val}}) < \min(\mathcal{J}_{\text{test}})$. \\
+\texttt{test\_inventory.py} & $2$ & Inventory Opt & Proves decision sequence $\{Q_t^*\}$ is invariant when $\mathbf{y}_{\text{test}}$ changes arbitrarily; enforces \texttt{unit\_price} when \texttt{demand\_unit} is \texttt{revenue}. \\
+\texttt{test\_registry.py} & $2$ & Model Registry & Verifies auto-discovery of all registered models, default parameter filling, and rejection of unknown or out-of-bounds parameters. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% SECTION 6: CONCLUSION AND FUTURE WORK
+% ==============================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+\subsection{Conclusion}
+\label{subsec:conclusion_summary}
+This project designed and implemented \textbf{Configurable ML Studio (ML Studio v2)}, fulfilling the objective of building a dynamically configurable, transparent, and leakage-resistant machine learning research platform. From a software engineering perspective, the layered React/TypeScript -- FastAPI -- Python Model Registry architecture allows adding new algorithms without modifying frontend or API code. From a scientific methodology perspective, the system strictly enforces train-only preprocessing, constructs causal sliding windows for time series, and cleanly separates validation hyperparameter tuning from Newsvendor inventory optimization via residual bootstrap. Persisted artifacts, normalized configurations, and the automated test suite establish a solid foundation for reproducible modeling and verification.
+
+\subsection{Future Work}
+\label{subsec:future_work}
+Based on the scope limitations identified in Section~\ref{subsec:scope}, the platform can be extended along five priority directions:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Global Multi-Series Forecasting:} Add group-aware chronological splitting and shared representation learning via entity embeddings or lag-based gradient boosting models to train simultaneously across multiple stores or SKUs.
+    \item \textbf{Inference Serving API for Saved Models:} Leverage serialized \texttt{model.pt}, \texttt{model.joblib}, and \texttt{preprocessing.joblib} artifacts to expose an online prediction endpoint for unlabeled future horizons (recursive/direct multi-step forecasting).
+    \item \textbf{Enhanced Optimization Algorithms:} Supplement or replace Random Search with Bayesian optimization (e.g., Optuna) to reduce trial counts for compute-intensive deep networks, and extend inventory optimization to multi-period settings with supplier lead-times and storage capacity constraints.
+    \item \textbf{Expanded Time Series Feature Engineering:} Introduce an automated lag-feature and rolling-statistic (rolling mean/std) module enforcing mandatory \texttt{shift(1)} causality to boost tabular model performance on temporal data.
+    \item \textbf{Production-Ready Infrastructure:} Migrate job queuing from \texttt{ThreadPoolExecutor} to distributed task queues (Celery/RQ backed by Redis), add user authentication/authorization, CPU/GPU resource quotas, and upload security scanning.
+\end{enumerate}
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{hochreiter1997}
+Hochreiter, S., \& Schmidhuber, J. (1997).
+Long short-term memory.
+\textit{Neural Computation}, 9(8), 1735--1780.
+
+\bibitem{kingma2015}
+Kingma, D. P., \& Ba, J. (2015).
+Adam: A method for stochastic optimization.
+\textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}.
+
+\bibitem{hoerl1970}
+Hoerl, A. E., \& Kennard, R. W. (1970).
+Ridge regression: Biased estimation for nonorthogonal problems.
+\textit{Technometrics}, 12(1), 55--67.
+
+\bibitem{breiman2001}
+Breiman, L. (2001).
+Random forests.
+\textit{Machine Learning}, 45(1), 5--32.
+
+\bibitem{geurts2006}
+Geurts, P., Ernst, D., \& Wehenkel, L. (2006).
+Extremely randomized trees.
+\textit{Machine Learning}, 63(1), 3--42.
+
+\bibitem{bergstra2012}
+Bergstra, J., \& Bengio, Y. (2012).
+Random search for hyper-parameter optimization.
+\textit{Journal of Machine Learning Research}, 13(10), 281--305.
+
+\bibitem{hyndman2021}
+Hyndman, R. J., \& Athanasopoulos, G. (2021).
+\textit{Forecasting: Principles and Practice} (3rd ed.).
+OTexts, Melbourne, Australia.
+
+\bibitem{arrow1951}
+Arrow, K. J., Harris, T., \& Marschak, J. (1951).
+Optimal inventory policy.
+\textit{Econometrica}, 19(3), 250--272.
+
+\bibitem{efron1979}
+Efron, B. (1979).
+Bootstrap methods: Another look at the jackknife.
+\textit{The Annals of Statistics}, 7(1), 1--26.
+
+\bibitem{pedregosa2011}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., et al. (2011).
+Scikit-learn: Machine learning in Python.
+\textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{paszke2019}
+Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., et al. (2019).
+PyTorch: An imperative style, high-performance deep learning library.
+\textit{Advances in Neural Information Processing Systems (NeurIPS)}, 32, 8024--8035.
+
+\end{thebibliography}
+
+\end{document}

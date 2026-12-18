@@ -1,0 +1,2 @@
+# Optional LSTM support (PyTorch). Install after core requirements.
+torch>=2.3,<3.0

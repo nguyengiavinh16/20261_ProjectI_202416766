@@ -1,0 +1,19 @@
+# Cấu hình 3: tabular regression; có thể đổi Data/Model mà không sửa engine.
+# Target Sales, features Promo/DayOfWeek/StateHoliday/Store, split ngẫu nhiên.
+# Với dữ liệu thực mang yếu tố thời gian, ưu tiên time_series_forecasting để tránh
+# dùng random split vô tình đánh giá lạc quan do tương quan thời gian.
+schema_version: '1.0'
+task: tabular_regression
+target_column: Sales
+feature_columns: [Promo, DayOfWeek, StateHoliday, Store]
+model_key: ridge
+model_params:
+  alpha: 1.0
+validation_size: 0.15
+test_size: 0.15
+seed: 42
+hyperparameter_search:
+  enabled: true
+  trials: 5
+inventory:
+  enabled: false

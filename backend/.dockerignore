@@ -1,0 +1,8 @@
+# Không gửi dataset tải lên, cache, venv và test vào Docker build context.
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+runtime_data/
+.env
+*.pyc

@@ -1,0 +1,32 @@
+# Cấu hình 2: LSTM đa biến nhiều đặc trưng. Sửa ngay file này để chạy thử model mới.
+# Mọi giá trị ở đây đều được Pydantic/ModelSpec kiểm tra trước khi train.
+# Để thử nhanh CPU: epochs=8. Khi train nghiêm túc có thể tăng lên 80.
+schema_version: '1.0'
+task: time_series_forecasting
+target_column: UnitsSold
+feature_columns: [DayOfWeek, Promo, StateHoliday, Open]
+time_column: Date
+group_column: Store
+group_value: '1'
+lookback: 30
+horizon: 1
+include_target_history: true
+validation_size: 0.15
+test_size: 0.15
+seed: 42
+model_key: lstm
+model_params:
+  hidden_size: 32
+  num_layers: 2
+  dropout: 0.2
+  epochs: 8
+  batch_size: 32
+  learning_rate: 0.001
+  patience: 5
+  gradient_clip: 1.0
+hyperparameter_search:
+  enabled: false
+  method: random_search
+  trials: 3
+inventory:
+  enabled: false

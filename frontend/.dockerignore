@@ -1,0 +1,5 @@
+# Không gửi node_modules, dev artifacts, local files vào build context.
+node_modules/
+dist/
+.env
+*.log

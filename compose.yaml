@@ -1,6 +1,3 @@
-# Compose cho local demo: docker compose up --build.
-# backend và frontend chạy cùng mạng nội bộ; volume lưu dữ liệu thí nghiệm.
-# Chưa có auth/TLS, KHÔNG public cổng 8000/8080 lên Internet trực tiếp.
 services:
   backend:
     build: ./backend

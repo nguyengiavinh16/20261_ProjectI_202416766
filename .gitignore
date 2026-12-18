@@ -1,4 +1,3 @@
-# Loại bỏ files sinh ra lúc chạy và dữ liệu cá nhân khỏi repository.
 __pycache__/
 *.pyc
 .pytest_cache/

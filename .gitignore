@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+dist/
+runtime_data/
+backend/runtime_data/
+*.sqlite3
+.env
+.DS_Store
+.idea/
+.vscode/
